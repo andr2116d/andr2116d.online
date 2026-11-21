@@ -1,21 +1,23 @@
-/* Recorrido: arma el mundo, mueve la cámara según el capítulo visible y permite explorar libremente. */
+/* Recorrido: arma el mundo, mueve la cámara según el paso visible, dibuja las marcas
+   sobre el mapa y permite explorarlo libremente con una ficha por lugar. */
 (function () {
   "use strict";
   const C = window.Ciudadela, K = C.K;
   const ANCHO = 2300, ALTO = 1300;
   const raiz = document.documentElement;
   const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const esMovil = () => innerWidth < 820;
 
   /* Paleta de día más cálida: tarde en la costa de Trujillo */
   Object.assign(K.PAL.light, {
-    sky1: "#C3D5DA", sky2: "#F2E1C3", hill1: "#D8BF99", hill2: "#C9A97F", cloud: "#FBF6EC",
+    sky1: "#BFD3D8", sky2: "#F3DFC0", hill1: "#D6BB93", hill2: "#C6A47A", cloud: "#FBF6EC",
     sand: "#E6CC9E", beach: "#F0DDB7", floor: "#E9D5AF", gravel: "#DBC59D", pad: "#DED5C4", path: "#EFDEBD",
     at: "#DDB683", al: "#C69464", ar: "#9F7047", at2: "#E5C291", basel: "#B28B5D", baser: "#916D46",
-    sea: "#3F8D8C", sea2: "#86BDB4", seaD: "#2C6B6D", foam: "#F8F3E8",
+    sea: "#3F8D8C", sea2: "#86BDB4", seaD: "#2C6B6D", foam: "#F8F3E8", sh: "rgba(70,40,15,.26)",
   });
+  Object.assign(K.PAL.dark, { sh: "rgba(0,0,0,.3)" });
 
   K.setProjects(DATOS.proyectos);
-  const EX = K.getEX();
 
   /* ---------- Mundo dentro de un shadow root, para que sus estilos no se mezclen ---------- */
   const host = document.getElementById("mundo");
@@ -23,36 +25,27 @@
   const ESTILO = `
     :host { display: block; width: 100%; height: 100%; }
     svg { display: block; width: 100%; height: 100%; }
-    .zone, .zona-extra, .lab { cursor: pointer; }
+    .zone, .zona-extra { cursor: pointer; }
     .zone .hl { animation: none !important; opacity: 0; transition: opacity .3s; }
-    .zone.activa .hl, .zone:hover .hl { opacity: 1; fill-opacity: .22; }
+    .zone.activa .hl, .zone:hover .hl { opacity: 1; fill-opacity: .2; }
     .lift { animation: none !important; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
-    .zone.activa .lift { transform: translateY(-6px); }
+    .zone.activa .lift { transform: translateY(-5px); }
     .zona-extra { transition: filter .3s; }
-    .zona-extra.activa { filter: drop-shadow(0 0 2px #F2B54C) drop-shadow(0 0 6px rgba(242,181,76,.7)); }
+    .zona-extra.activa { filter: drop-shadow(0 0 2px #F2B54C) drop-shadow(0 0 6px rgba(242,181,76,.65)); }
     .zona-extra:hover { filter: brightness(1.08); }
-    .lab text { font-family: "Figtree", sans-serif; }
-    .lab .nm { font-weight: 800; }
-    .lab.activa .nm { fill: #A9432B; }
-    .step, .tick, .tickon { display: none; }
+    .lab, .lead, .leaddot, .step, .tick, .tickon { display: none; }
+    .luz, .sombras { pointer-events: none; }
+    .burbuja { animation-duration: var(--burbuja, 2.2s) !important; }
   `;
-
-  function rotulos() {
-    return K.east(() => Distritos.ROTULOS.map((r) => {
-      const [x, y] = K.P(...r.en);
-      return `<g class="lab" data-zone="${r.zona}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><text class="cap" text-anchor="middle" y="-8">${r.cap.toUpperCase()}</text><text class="nm" text-anchor="middle" y="9">${r.nom}</text></g>`;
-    }).join(""));
-  }
 
   function dibujar() {
     const tema = raiz.dataset.tema === "noche" ? "dark" : "light";
-    let svg = C.build("es", tema, { mundo: true, ancho: ANCHO, alto: ALTO, wx: 64, extra: (k) => Distritos.dibujar(k, tema) + rotulos() });
+    let svg = C.build("es", tema, { mundo: true, realista: true, ancho: ANCHO, alto: ALTO, wx: 64, extra: (k) => Distritos.dibujar(k, tema) });
     svg = svg.replace("</style>", Distritos.css(tema) + "</style>").replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ');
     sombra.innerHTML = `<style>${ESTILO}</style>` + svg;
     lienzo = sombra.querySelector("svg");
-    rotulosMapa = [...sombra.querySelectorAll(".lab")].map((g) => [g, g.getAttribute("transform")]);
     aplicarVista(vista);
-    marcar(actual);
+    marcar();
   }
 
   /* ---------- Cámara ---------- */
@@ -65,37 +58,62 @@
     const xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]);
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
   }
-
+  const ESTE = new Set(["servidores", "obra"]);
   function cajaDe(cam) {
     if (cam.pantalla) return cam.pantalla.slice();
+    if (cam.cajas) {
+      const bs = cam.cajas.map(([x0, y0, x1, y1, alto, este]) => cajaMundo([x0, y0, x1, y1, alto], este));
+      const x0 = Math.min(...bs.map((b) => b[0])), y0 = Math.min(...bs.map((b) => b[1]));
+      return [x0, y0, Math.max(...bs.map((b) => b[0] + b[2])) - x0, Math.max(...bs.map((b) => b[1] + b[3])) - y0];
+    }
     if (cam.mundo) return cajaMundo(cam.mundo, cam.este);
     const r = K.REGION[cam.zona];
-    const este = cam.zona === "servidores" || cam.zona === "obra";
-    return cajaMundo([r[0], r[1], r[2], r[3], 2.6], este);
+    return cajaMundo([r[0], r[1], r[2], r[3], 2.6], ESTE.has(cam.zona));
   }
 
-  /* Encuadra la caja en la parte del escenario que la tarjeta deja libre */
+  /* Parte del escenario que deja libre la tarjeta del capítulo actual */
+  function zonaLibre() {
+    const vw = innerWidth, vh = innerHeight;
+    const t = secciones[actual.c] && secciones[actual.c].querySelector(".tarjeta");
+    if (explorando || !t) return { x: 0, y: 0.08, w: 1, h: 0.92 };
+    const cam = pasoActual().camara;
+    if (cam.libre && !esMovil()) return cam.libre;
+    const r = t.getBoundingClientRect();
+    if (esMovil()) { const alto = Math.max(0.3, Math.min(0.62, (vh - r.height - 24) / vh)); return { x: 0, y: 0.06, w: 1, h: alto - 0.06 }; }
+    const x = Math.min(0.6, (r.right + 20) / vw);
+    return { x, y: 0.07, w: 1 - x - 70 / vw, h: 0.9 };
+  }
+
   function encuadre(cam) {
     let [x, y, w, h] = cajaDe(cam);
     const aire = cam.aire || 1;
     const cx = x + w / 2, cy = y + h / 2;
     w *= aire; h *= aire;
-    const vw = innerWidth, vh = innerHeight, movil = vw < 820;
-    const libre = movil ? { x: 0, y: 0.06, w: 1, h: 0.46 } : cam.todo ? { x: 0.12, y: 0.04, w: 0.88, h: 0.96 } : { x: 0.44, y: 0.06, w: 0.56, h: 0.94 };
+    const vw = innerWidth, vh = innerHeight, libre = zonaLibre();
     const aspecto = (vw * libre.w) / (vh * libre.h);
     if (w / h > aspecto) h = w / aspecto; else w = h * aspecto;
     const VW = w / libre.w, VH = h / libre.h;
     return [cx - w / 2 - libre.x * VW, cy - h / 2 - libre.y * VH, VW, VH];
   }
 
-  /* Los rótulos del mapa conservan su tamaño en pantalla aunque la cámara se acerque */
-  let rotulosMapa = [];
+  /* De coordenadas del SVG a píxeles de pantalla (preserveAspectRatio slice) */
+  function aPantalla([sx, sy], v = vista) {
+    const W = host.clientWidth, H = host.clientHeight, k = Math.max(W / v[2], H / v[3]);
+    return [(sx - v[0]) * k + (W - v[2] * k) / 2, (sy - v[1]) * k + (H - v[3] * k) / 2];
+  }
+
   function aplicarVista(v) {
     if (!lienzo) return;
     lienzo.setAttribute("viewBox", v.map((n) => n.toFixed(1)).join(" "));
-    const r = host.clientWidth / host.clientHeight, unidad = (r > v[2] / v[3] ? v[2] : v[3] * r) / host.clientWidth;
-    const k = Math.min(1.5, Math.max(0.55, unidad * 1.15)).toFixed(3);
-    rotulosMapa.forEach(([g, base]) => g.setAttribute("transform", `${base} scale(${k})`));
+    const W = host.clientWidth, H = host.clientHeight;
+    // lo que queda detrás de la tarjeta tampoco se marca
+    const t = !explorando && secciones[actual.c].querySelector(".tarjeta"), r = t && t.getBoundingClientRect();
+    marcas.forEach((m) => {
+      const [x, y] = aPantalla(m.svg, v);
+      m.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      const tapada = r && (esMovil() ? y > r.top - 6 : x < r.right + 24 && y > r.top - 40 && y < r.bottom + 40);
+      m.el.classList.toggle("marca--fuera", tapada || x < 12 || x > W - (esMovil() || explorando ? 12 : 90) || y < 40 || y > H - 8);
+    });
   }
 
   function irA(v, dur = 1100) {
@@ -112,93 +130,171 @@
     anim = requestAnimationFrame(paso);
   }
 
+  /* ---------- Marcas sobre el mapa ---------- */
+  const capaMarcas = document.getElementById("marcas");
+  const marcas = LUGARES.map((l) => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = `marca marca--${l.grupo}`;
+    el.dataset.lugar = l.id;
+    el.dataset.ver = l.ver.join(" ");
+    if (l.lado) el.dataset.lado = l.lado;
+    if (l.menor) el.classList.add("marca--menor");
+    const iconos = l.iconos ? `<span class="marca__iconos">${l.iconos.map((k) => LOGO(k)).join("")}</span>` : "";
+    el.innerHTML = `<span class="marca__caja"><span class="marca__cap">${l.cap}</span><span class="marca__nom">${l.nombre}</span>${iconos}</span>`;
+    capaMarcas.appendChild(el);
+    let svg = null;
+    const pos = l.en();
+    if (l.este) K.east(() => { svg = K.P(...pos); }); else svg = K.P(...pos);
+    return { el, svg, lugar: l };
+  });
+  capaMarcas.addEventListener("click", (e) => {
+    const b = e.target.closest(".marca");
+    if (b) ir(LUGARES.find((l) => l.id === b.dataset.lugar).ir);
+  });
+
   /* ---------- Capítulos ---------- */
   const relato = document.getElementById("relato");
-  relato.innerHTML = CAPITULOS.map((c, i) => `
-    <section class="capitulo${i === 0 ? " capitulo--portada" : ""}" id="${c.id}" data-i="${i}" aria-labelledby="${c.id}-t">
-      <article class="tarjeta${c.ancho ? " tarjeta--ancha" : ""}">${c.html.replace(/<(h1|h2)([^>]*)>/, `<$1$2 id="${c.id}-t">`)}</article>
-    </section>`).join("");
-
-  const grupos = [...new Set(CAPITULOS.map((c) => c.grupo))];
-  const indice = document.getElementById("indice");
-  indice.innerHTML = `<ol>${grupos.map((g) => { const c = CAPITULOS.find((x) => x.grupo === g); return `<li><a href="#${c.id}" data-grupo="${g}"><span>${g}</span></a></li>`; }).join("")}</ol>`;
-
-  let actual = 0;
-  function marcar(i) {
-    const c = CAPITULOS[i];
-    sombra.querySelectorAll(".activa").forEach((e) => e.classList.remove("activa"));
-    if (c.zona) sombra.querySelectorAll(`[data-zone="${c.zona}"]`).forEach((e) => e.classList.add("activa"));
-    (c.extra || [c.zona]).forEach((z) => sombra.querySelectorAll(`.zona-extra[data-zona="${z}"]`).forEach((e) => e.classList.add("activa")));
-    indice.querySelectorAll("a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.grupo === c.grupo));
-  }
-
-  function activar(i) {
-    if (i === actual && lienzo && lienzo.getAttribute("viewBox")) return;
-    actual = i;
-    marcar(i);
-    if (!explorando) irA(encuadre(CAPITULOS[i].camara));
-  }
-
+  relato.innerHTML = CAPITULOS.map((c, i) => {
+    const varios = c.pasos.length > 1;
+    const tabs = c.pestanas ? `<div class="pestanas" role="tablist" aria-label="${c.titulo}">${c.pasos.map((p, k) => `<button type="button" role="tab" data-ir="${c.id}:${p.id}"${k ? "" : ' aria-selected="true"'}>${p.tab}${p.nombre && p.nombre !== p.tab ? `<span>${p.nombre}</span>` : ""}</button>`).join("")}</div>` : "";
+    const vistas = c.pasos.some((p) => p.html) ? `<div class="vistas">${c.pasos.map((p, k) => `<div class="vista" id="${c.id === "proyectos" ? "p-" : ""}${p.id}" data-paso="${k}"${k ? " hidden" : ""}>${p.html}</div>`).join("")}</div>` : "";
+    return `
+    <section class="capitulo capitulo--${c.id}${varios ? " capitulo--pasos" : ""}" id="${c.id}" data-c="${i}" aria-labelledby="${c.id}-t" style="--pasos:${c.pasos.length}">
+      <div class="capitulo__fijo"><article class="tarjeta${c.ancho ? " tarjeta--ancha" : ""}">${c.cabeza.replace(/<(h1|h2)([^>]*)>/, `<$1$2 id="${c.id}-t">`)}${tabs}${vistas}</article></div>
+      <div class="capitulo__pasos" aria-hidden="true">${c.pasos.map((p, k) => `<div class="paso" data-c="${i}" data-p="${k}"></div>`).join("")}</div>
+    </section>`;
+  }).join("");
   const secciones = [...relato.querySelectorAll(".capitulo")];
+
+  const indice = document.getElementById("indice");
+  indice.innerHTML = `<ol>${CAPITULOS.map((c) => `<li><a href="#${c.id}" data-c="${c.id}"><span>${c.titulo}</span></a></li>`).join("")}</ol>`;
+
+  let actual = { c: 0, p: 0 };
+  const pasoActual = () => CAPITULOS[actual.c].pasos[actual.p];
+
+  function marcar() {
+    const cap = CAPITULOS[actual.c], p = pasoActual();
+    sombra.querySelectorAll(".activa").forEach((e) => e.classList.remove("activa"));
+    if (!explorando) {
+      if (p.zona) sombra.querySelectorAll(`.zone[data-zone="${p.zona}"]`).forEach((e) => e.classList.add("activa"));
+      (p.extra || [p.zona]).forEach((z) => sombra.querySelectorAll(`.zona-extra[data-zona="${z}"]`).forEach((e) => e.classList.add("activa")));
+    }
+    capaMarcas.dataset.ver = explorando ? "explora" : cap.marcas.join(" ");
+    marcas.forEach((m) => m.el.classList.toggle("activa", !explorando && (m.lugar.id === p.id || (cap.id === "sala" && m.lugar.id === "d-sala"))));
+    indice.querySelectorAll("a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.c === cap.id));
+    const sec = secciones[actual.c];
+    sec.querySelectorAll(".vista").forEach((v) => (v.hidden = +v.dataset.paso !== actual.p));
+    sec.querySelectorAll(".pestanas button").forEach((b, k) => b.setAttribute("aria-selected", String(k === actual.p)));
+  }
+
+  function activar(c, p) {
+    if (c === actual.c && p === actual.p && lienzo && lienzo.getAttribute("viewBox")) return;
+    const cambiaCap = c !== actual.c;
+    actual = { c, p };
+    marcar();
+    if (cambiaCap) { const t = secciones[c].querySelector(".tarjeta"); t.classList.remove("entra"); void t.offsetWidth; t.classList.add("entra"); }
+    if (!explorando) irA(encuadre(pasoActual().camara));
+  }
+
   const obs = new IntersectionObserver((ents) => {
-    ents.forEach((e) => { if (e.isIntersecting) activar(+e.target.dataset.i); });
-  }, { rootMargin: "-45% 0px -45% 0px" });
-  secciones.forEach((s) => obs.observe(s));
-  addEventListener("resize", () => { if (!explorando) { vista = encuadre(CAPITULOS[actual].camara); aplicarVista(vista); } });
+    ents.forEach((e) => { if (e.isIntersecting) activar(+e.target.dataset.c, +e.target.dataset.p); });
+  }, { rootMargin: "-50% 0px -50% 0px" });
+  relato.querySelectorAll(".paso").forEach((s) => obs.observe(s));
+  addEventListener("resize", () => { if (!explorando) { vista = encuadre(pasoActual().camara); destino = vista.slice(); } aplicarVista(vista); });
 
-  /* Tocar un lugar del mundo lleva a su capítulo */
-  const ZONA_A_CAP = {};
-  CAPITULOS.forEach((c, i) => { [c.zona, ...(c.extra || [])].forEach((z) => { if (z && !(z in ZONA_A_CAP)) ZONA_A_CAP[z] = i; }); });
-  Object.assign(ZONA_A_CAP, { planta: ZONA_A_CAP.chancado, tolva: ZONA_A_CAP.chancado, molienda: ZONA_A_CAP.flotacion, despacho: ZONA_A_CAP.despacho });
-  const nombreZona = (z) => { const i = ZONA_A_CAP[z]; return i === undefined ? null : CAPITULOS[i].html.match(/<h[12][^>]*>([^<]+)/)[1]; };
-
-  const rotulo = document.getElementById("rotulo");
-  sombra.addEventListener("pointermove", (e) => {
-    const z = e.target.closest && e.target.closest("[data-zone],[data-zona]");
-    const id = z && (z.dataset.zone || z.dataset.zona), nom = id && nombreZona(id);
-    if (!nom || arrastre.activo) { rotulo.hidden = true; return; }
-    rotulo.textContent = nom;
-    rotulo.hidden = false;
-    rotulo.style.transform = `translate(${e.clientX + 14}px, ${e.clientY + 14}px)`;
+  /* Lleva a un paso del recorrido, o abre su ficha si se está explorando */
+  function ir([capId, pasoId]) {
+    const c = CAPITULOS.findIndex((x) => x.id === capId);
+    if (c < 0) return;
+    const p = Math.max(0, CAPITULOS[c].pasos.findIndex((x) => x.id === pasoId));
+    if (explorando) { abrirFicha(c, p); return; }
+    const paso = secciones[c].querySelectorAll(".paso")[p];
+    const top = secciones[c].offsetTop, y = p ? paso.offsetTop + top - innerHeight / 2 + 24 : top;
+    scrollTo({ top: Math.max(top, y), behavior: quieto ? "auto" : "smooth" });
+  }
+  relato.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-ir]");
+    if (a) { e.preventDefault(); ir(a.dataset.ir.split(":")); return; }
+    if (e.target.closest("[data-explorar]")) entrarExplorar();
   });
-  sombra.addEventListener("pointerleave", () => (rotulo.hidden = true));
+
+  /* Tocar un lugar del mundo lleva a su paso */
+  const ZONA = { nikan: ["quien", "sobre-mi"], reactores: ["quien", "quimica"], servidores: ["quien", "sistemas"], obra: ["proyectos", "obra"],
+    mina: ["habilidades", "mina"], tolva: ["habilidades", "chancado"], chancado: ["habilidades", "chancado"], planta: ["habilidades", "chancado"], cribado: ["habilidades", "cribado"],
+    molienda: ["habilidades", "flotacion"], flotacion: ["habilidades", "flotacion"], espesado: ["habilidades", "despacho"], despacho: ["habilidades", "despacho"], control: ["sala", "sala"] };
+  DATOS.proyectos.forEach((p) => (ZONA[p.id] = ["proyectos", p.id]));
   sombra.addEventListener("click", (e) => {
     if (arrastre.movido) return;
     const z = e.target.closest && e.target.closest("[data-zone],[data-zona]");
-    const i = z && ZONA_A_CAP[z.dataset.zone || z.dataset.zona];
-    if (i === undefined || i === null) return;
-    if (explorando) salirExplorar();
-    secciones[i].scrollIntoView({ behavior: quieto ? "auto" : "smooth" });
+    const destinoZona = z && ZONA[z.dataset.zone || z.dataset.zona];
+    if (destinoZona) ir(destinoZona);
   });
 
-  /* ---------- Explorar libremente ---------- */
+  /* ---------- Explorar: el mapa entero, todas las marcas y una ficha por lugar ---------- */
   let explorando = false;
-  const bExplorar = document.getElementById("explorar"), ayuda = document.getElementById("explora-ayuda");
+  const bExplorar = document.getElementById("explorar"), panelExplora = document.getElementById("explora"), ficha = document.getElementById("ficha");
   const arrastre = { activo: false, movido: false, x: 0, y: 0, v: null };
+  const VISTA_TOTAL = { pantalla: [40, 140, 2220, 1060] };
+
   function entrarExplorar() {
     explorando = true;
     raiz.classList.add("explorando");
     bExplorar.setAttribute("aria-pressed", "true");
-    ayuda.hidden = false;
-    irA(encuadre({ pantalla: [40, 120, 2220, 1080] }), 900);
+    panelExplora.hidden = false;
+    marcar();
+    irA(encuadre(VISTA_TOTAL), 900);
   }
   function salirExplorar() {
     explorando = false;
     raiz.classList.remove("explorando");
     bExplorar.setAttribute("aria-pressed", "false");
-    ayuda.hidden = true;
-    irA(encuadre(CAPITULOS[actual].camara), 900);
+    panelExplora.hidden = true;
+    cerrarFicha();
+    marcar();
+    irA(encuadre(pasoActual().camara), 900);
   }
+  function abrirFicha(c, p) {
+    const cap = CAPITULOS[c], paso = cap.pasos[p];
+    const cuerpo = paso.html || cap.ficha || `<h3>${cap.titulo}</h3>${cap.cabeza.replace(/<h[12][^>]*>.*?<\/h[12]>/, "")}`;
+    ficha.querySelector(".ficha__cuerpo").innerHTML = cuerpo.replace(/\sid="[^"]*"/g, "");
+    ficha.querySelector("[data-recorrido]").dataset.destino = `${cap.id}:${paso.id}`;
+    ficha.hidden = false;
+    ficha.scrollTop = 0;
+    sombra.querySelectorAll(".activa").forEach((e) => e.classList.remove("activa"));
+    if (paso.zona) sombra.querySelectorAll(`.zone[data-zone="${paso.zona}"]`).forEach((e) => e.classList.add("activa"));
+    (paso.extra || [paso.zona]).forEach((z) => sombra.querySelectorAll(`.zona-extra[data-zona="${z}"]`).forEach((e) => e.classList.add("activa")));
+    marcas.forEach((m) => m.el.classList.toggle("activa", m.lugar.ir[0] === cap.id && m.lugar.ir[1] === paso.id));
+    // la cámara se acerca dejando libre el lado de la ficha
+    const cam = paso.camara;
+    if (cam && !cam.pantalla) {
+      let [x, y, w, h] = cajaDe(cam);
+      const libre = esMovil() ? { x: 0, y: 0.08, w: 1, h: 0.4 } : { x: 0.02, y: 0.1, w: 0.62, h: 0.86 };
+      const cx = x + w / 2, cy = y + h / 2; w *= 1.8; h *= 1.8;
+      const asp = (innerWidth * libre.w) / (innerHeight * libre.h);
+      if (w / h > asp) h = w / asp; else w = h * asp;
+      const VW = w / libre.w, VH = h / libre.h;
+      irA([cx - w / 2 - libre.x * VW, cy - h / 2 - libre.y * VH, VW, VH], 900);
+    }
+  }
+  function cerrarFicha() { ficha.hidden = true; marcas.forEach((m) => m.el.classList.remove("activa")); }
+
   bExplorar.addEventListener("click", () => (explorando ? salirExplorar() : entrarExplorar()));
   document.getElementById("volver").addEventListener("click", salirExplorar);
-  relato.addEventListener("click", (e) => { if (e.target.closest("[data-explorar]")) entrarExplorar(); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && explorando) salirExplorar(); });
+  ficha.querySelector(".ficha__cerrar").addEventListener("click", () => { cerrarFicha(); irA(encuadre(VISTA_TOTAL), 800); });
+  ficha.querySelector("[data-recorrido]").addEventListener("click", (e) => { const d = e.currentTarget.dataset.destino.split(":"); salirExplorar(); ir(d); });
+  ficha.addEventListener("click", (e) => { const a = e.target.closest("[data-ir]"); if (a) { e.preventDefault(); ir(a.dataset.ir.split(":")); } });
+  panelExplora.querySelectorAll("[data-lugar]").forEach((b) => b.addEventListener("click", () => ir(LUGARES.find((l) => l.id === b.dataset.lugar).ir)));
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !explorando) return;
+    if (!ficha.hidden) { cerrarFicha(); irA(encuadre(VISTA_TOTAL), 800); } else salirExplorar();
+  });
 
   function zoom(f, cx = 0.5, cy = 0.5) {
-    const [x, y, w, h] = destino, nw = Math.min(ANCHO * 1.2, Math.max(260, w / f)), nh = nw * (h / w);
+    const [x, y, w, h] = destino, nw = Math.min(ANCHO * 1.2, Math.max(240, w / f)), nh = nw * (h / w);
     irA([x + (w - nw) * cx, y + (h - nh) * cy, nw, nh], 260);
   }
-  ayuda.querySelectorAll("[data-zoom]").forEach((b) => b.addEventListener("click", () => zoom(+b.dataset.zoom > 0 ? 1.4 : 1 / 1.4)));
+  panelExplora.querySelectorAll("[data-zoom]").forEach((b) => b.addEventListener("click", () => zoom(+b.dataset.zoom > 0 ? 1.4 : 1 / 1.4)));
   host.addEventListener("wheel", (e) => {
     if (!explorando) return;
     e.preventDefault();
@@ -214,7 +310,7 @@
     if (!arrastre.activo) return;
     const dx = e.clientX - arrastre.x, dy = e.clientY - arrastre.y;
     if (Math.abs(dx) + Math.abs(dy) > 4) arrastre.movido = true;
-    const k = arrastre.v[2] / host.clientWidth;
+    const k = Math.min(arrastre.v[2] / host.clientWidth, arrastre.v[3] / host.clientHeight);
     cancelAnimationFrame(anim);
     vista = destino = [arrastre.v[0] - dx * k, arrastre.v[1] - dy * k, arrastre.v[2], arrastre.v[3]];
     aplicarVista(vista);
@@ -232,7 +328,9 @@
   });
   pintarTema();
 
-  vista = encuadre(CAPITULOS[0].camara);
-  destino = vista.slice();
   dibujar();
+  vista = encuadre(pasoActual().camara);
+  destino = vista.slice();
+  aplicarVista(vista);
+  secciones[0].querySelector(".tarjeta").classList.add("entra");
 })();
