@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es" data-tema="dia">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Andreé Vargas</title>
+  <meta name="description" content="Andreé Vargas: desarrollo backend y frontend desde Trujillo. Ingeniería Química en la UNT e Ingeniería de Sistemas e IA en la UPAO.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Figtree:ital,wght@0,400..800;1,400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/mundo.css">
+  <script>
+    /* Tema antes del primer pintado: preferencia guardada o la hora de Trujillo (UTC−5) */
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("tema"); } catch (e) {}
+      if (t !== "dia" && t !== "noche") { var h = (new Date().getUTCHours() + 19) % 24; t = h >= 6 && h < 18 ? "dia" : "noche"; }
+      document.documentElement.dataset.tema = t;
+    })();
+  </script>
+</head>
+<body>
+  <a class="saltar" href="#relato">Saltar al contenido</a>
+
+  <!-- El mundo, siempre de fondo -->
+  <div class="escenario" aria-hidden="true">
+    <div class="escenario__mundo" id="mundo"></div>
+    <div class="escenario__rotulo" id="rotulo" hidden></div>
+  </div>
+
+  <header class="barra">
+    <a class="barra__nom" href="#inicio">Andreé Vargas</a>
+    <div class="barra__acciones">
+      <button class="chip" id="explorar" type="button" aria-pressed="false">Explorar el mapa</button>
+      <button class="chip" id="tema" type="button" aria-pressed="false">Noche</button>
+    </div>
+  </header>
+
+  <nav class="indice" id="indice" aria-label="Recorrido"></nav>
+
+  <main class="relato" id="relato"></main>
+
+  <div class="explora-ayuda" id="explora-ayuda" hidden>
+    <p>Arrastra para moverte, usa la rueda o los botones para acercarte y toca un lugar para volver al recorrido.</p>
+    <div class="explora-ayuda__zoom">
+      <button type="button" data-zoom="1" aria-label="Acercar">+</button>
+      <button type="button" data-zoom="-1" aria-label="Alejar">−</button>
+      <button type="button" id="volver" class="chip">Volver al recorrido</button>
+    </div>
+  </div>
+
+  <script src="../ciudadela/js/iconos.js"></script>
+  <script src="../ciudadela/js/datos.js"></script>
+  <script src="../ciudadela/js/ciudad.js"></script>
+  <script src="../direcciones/proyectos.js"></script>
+  <script src="js/distritos.js"></script>
+  <script src="js/capitulos.js"></script>
+  <script src="js/recorrido.js"></script>
+</body>
+</html>
