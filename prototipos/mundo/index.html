@@ -25,8 +25,8 @@
   <!-- El mundo, siempre de fondo -->
   <div class="escenario" aria-hidden="true">
     <div class="escenario__mundo" id="mundo"></div>
-    <div class="escenario__rotulo" id="rotulo" hidden></div>
   </div>
+  <div class="marcas" id="marcas" aria-label="Lugares del mapa"></div>
 
   <header class="barra">
     <a class="barra__nom" href="#inicio">Andreé Vargas</a>
@@ -40,14 +40,28 @@
 
   <main class="relato" id="relato"></main>
 
-  <div class="explora-ayuda" id="explora-ayuda" hidden>
-    <p>Arrastra para moverte, usa la rueda o los botones para acercarte y toca un lugar para volver al recorrido.</p>
-    <div class="explora-ayuda__zoom">
+  <div class="explora" id="explora" hidden>
+    <p class="explora__ayuda">Arrastra para moverte y usa la rueda para acercarte. Toca una marca para abrir su ficha.</p>
+    <div class="explora__lugares">
+      <button type="button" data-lugar="d-ciudad">Ciudadelas</button>
+      <button type="button" data-lugar="mina">Mina</button>
+      <button type="button" data-lugar="flotacion">Planta</button>
+      <button type="button" data-lugar="d-sala">Sala de control</button>
+      <button type="button" data-lugar="d-quimica">Reactores</button>
+      <button type="button" data-lugar="d-sistemas">Servidores</button>
+    </div>
+    <div class="explora__zoom">
       <button type="button" data-zoom="1" aria-label="Acercar">+</button>
       <button type="button" data-zoom="-1" aria-label="Alejar">−</button>
       <button type="button" id="volver" class="chip">Volver al recorrido</button>
     </div>
   </div>
+
+  <aside class="ficha" id="ficha" hidden aria-label="Ficha del lugar">
+    <button class="ficha__cerrar" type="button" aria-label="Cerrar ficha">×</button>
+    <div class="ficha__cuerpo"></div>
+    <button class="boton boton--claro" type="button" data-recorrido>Verlo en el recorrido</button>
+  </aside>
 
   <script src="../ciudadela/js/iconos.js"></script>
   <script src="../ciudadela/js/datos.js"></script>
@@ -56,5 +70,6 @@
   <script src="js/distritos.js"></script>
   <script src="js/capitulos.js"></script>
   <script src="js/recorrido.js"></script>
+  <script src="js/sala.js"></script>
 </body>
 </html>
