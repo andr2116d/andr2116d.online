@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Andreé Vargas</title>
+  <meta name="description" content="Andreé Vargas: desarrollo backend y frontend desde Trujillo. Ingeniería Química en la UNT e Ingeniería de Sistemas e IA en la UPAO.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..800&family=Atkinson+Hyperlegible:wght@400;700&family=Kalam:wght@400;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --hoja: #fbfaf6;
+      --cuadro: #d9e4ec;
+      --margen-rojo: #df7a6d;
+      --lapiz: #2c2c2e;
+      --gris: #5e6066;
+      --tinta: #2547a6;
+      --resaltador: #f6e36b;
+      --cinta: rgba(236, 224, 190, 0.85);
+      --postit: #fbe9a0;
+      --serif: "Literata", Georgia, serif;
+      --f: "Atkinson Hyperlegible", "Helvetica Neue", Arial, sans-serif;
+      --mano: "Kalam", "Comic Sans MS", cursive;
+      --code: "Fira Code", ui-monospace, monospace;
+      --cuad: 24px;
+      --margen: clamp(16px, 4vw, 56px);
+      --izq: clamp(36px, 9vw, 120px);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--lapiz); font-family: var(--f); font-size: 1.0625rem; line-height: var(--cuad); background-color: #e9ebe6;
+      background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,.06) 1px, transparent 0); background-size: 6px 6px; }
+    h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    a { color: inherit; }
+    img, svg { display: block; max-width: 100%; }
+    :focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+
+    /* La hoja: cuadriculada, con margen rojo, como un cuaderno de colegio */
+    .hoja { position: relative; max-width: 1240px; margin: 28px auto 0; padding: calc(var(--cuad) * 2) var(--margen) calc(var(--cuad) * 3) calc(var(--izq) + 28px); background-color: var(--hoja);
+      background-image: linear-gradient(var(--cuadro) 1px, transparent 1px), linear-gradient(90deg, var(--cuadro) 1px, transparent 1px);
+      background-size: var(--cuad) var(--cuad); box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 22px 40px -24px rgba(30, 35, 45, 0.45); }
+    .hoja::before { content: ""; position: absolute; top: 0; bottom: 0; left: var(--izq); width: 2px; background: var(--margen-rojo); opacity: 0.7; }
+    .hoja + .hoja { margin-top: 18px; }
+
+    .barra { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 24px; max-width: 1240px; margin: 0 auto; padding: 14px var(--margen); background: #e9ebe6; }
+    .barra__nom { font-family: var(--serif); font-weight: 800; text-decoration: none; }
+    .barra nav { display: flex; gap: 22px; margin-left: auto; font-weight: 700; font-size: 0.95rem; }
+    .barra nav a { text-decoration: none; }
+    .barra nav a:hover { text-decoration: underline wavy var(--tinta); text-underline-offset: 5px; }
+
+    .mano { font-family: var(--mano); color: var(--tinta); }
+    .fecha { display: flex; justify-content: flex-end; gap: 10px; font-size: 1.1rem; }
+    .fecha span { border-bottom: 1.5px solid var(--lapiz); padding: 0 10px; }
+
+    /* Portada */
+    .portada { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: start; margin-top: calc(var(--cuad) * 2); }
+    .nombre { font-family: var(--serif); font-weight: 800; font-size: clamp(3.2rem, 1.6rem + 6vw, 7rem); line-height: 0.95; letter-spacing: -0.03em; }
+    .nota-nombre { display: flex; align-items: center; gap: 10px; margin-top: 26px; font-size: 1.35rem; transform: rotate(-2deg); transform-origin: left; }
+    .nota-nombre svg { width: 46px; height: 30px; }
+    .lead { margin-top: calc(var(--cuad) * 1.5); max-width: 36ch; font-size: 1.28rem; line-height: 1.6; }
+    .lead mark { background: linear-gradient(transparent 55%, var(--resaltador) 55%); color: inherit; padding: 0 2px; }
+    .acciones { display: flex; flex-wrap: wrap; gap: 14px; margin-top: calc(var(--cuad) * 1.5); }
+    .boton { padding: 10px 20px; border: 2px solid var(--lapiz); border-radius: 4px; background: var(--hoja); font-weight: 700; text-decoration: none; box-shadow: 3px 3px 0 var(--lapiz); transition: transform 150ms, box-shadow 150ms; }
+    .boton:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--tinta); border-color: var(--tinta); color: var(--tinta); }
+
+    /* El balance que se vuelve código */
+    .pizarra { position: relative; padding-top: 8px; }
+    .ecuacion { width: 100%; height: auto; overflow: visible; }
+    .ec-texto { font-family: var(--mano); font-size: 44px; fill: var(--tinta); }
+    .ec-chico { font-family: var(--mano); font-size: 20px; fill: var(--tinta); }
+    .ec-trazo { fill: none; stroke: var(--tinta); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .dibuja { stroke-dasharray: var(--l, 600); stroke-dashoffset: var(--l, 600); animation: dibuja 1.4s ease forwards; animation-delay: var(--d, 0s); }
+    @keyframes dibuja { to { stroke-dashoffset: 0; } }
+    .aparece { opacity: 0; animation: aparece 0.6s ease forwards; animation-delay: var(--d, 0s); }
+    @keyframes aparece { to { opacity: 1; } }
+    .codigo { position: relative; margin: 8px 0 0 28px; padding: 18px 20px; background: #1f2329; color: #e6e6e6; font-family: var(--code); font-size: 0.86rem; line-height: 1.7; overflow-x: auto; border-radius: 6px; transform: rotate(0.6deg); box-shadow: 0 14px 24px -16px rgba(0,0,0,.6); }
+    .codigo .k { color: #ff9e7a; } .codigo .f { color: #8fc7ff; } .codigo .c { color: #8b949e; } .codigo .s { color: #b5e08c; }
+    .cursor { display: inline-block; width: 8px; height: 1.1em; vertical-align: -0.15em; background: #e6e6e6; animation: parpadea 1s steps(2) infinite; }
+    @keyframes parpadea { 50% { opacity: 0; } }
+    .postit { position: absolute; z-index: 2; right: -18px; bottom: -118px; width: 190px; padding: 16px 16px 20px; background: var(--postit); font-family: var(--mano); font-size: 1.05rem; line-height: 1.35; color: #3a3220; transform: rotate(4deg); box-shadow: 0 10px 16px -10px rgba(60, 50, 20, 0.6); }
+
+    /* Secciones de la hoja */
+    .tema { font-family: var(--serif); font-weight: 800; font-size: clamp(2rem, 1.3rem + 2.6vw, 3.4rem); line-height: 1.05; letter-spacing: -0.02em; }
+    .tema-sub { margin-top: 12px; max-width: 60ch; color: var(--gris); font-size: 1.12rem; line-height: 1.6; }
+    .subrayado { display: inline-block; position: relative; }
+    .subrayado::after { content: ""; position: absolute; left: -4px; right: -8px; bottom: -6px; height: 10px;
+      background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'><path d='M2 6 Q 50 1 100 6 T 198 4' fill='none' stroke='%232547a6' stroke-width='3' stroke-linecap='round'/></svg>") no-repeat center / 100% 100%; }
+
+    /* Experimentos */
+    .experimento { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 56px); margin-top: calc(var(--cuad) * 4); align-items: start; }
+    .experimento:nth-child(even) .foto { order: 2; transform: rotate(1.4deg); }
+    .exp__n { font-family: var(--mano); font-size: 1.25rem; color: var(--tinta); }
+    .experimento h3 { font-family: var(--serif); font-weight: 800; font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem); line-height: 1.05; }
+    .exp__lema { margin-top: 6px; font-size: 1.15rem; font-weight: 700; }
+    .exp__dl { margin-top: var(--cuad); display: grid; gap: 14px; }
+    .exp__dl dt { font-family: var(--mano); font-size: 1.15rem; color: var(--tinta); }
+    .exp__dl dd { line-height: 1.55; }
+    .exp__dl ul { display: grid; gap: 6px; }
+    .exp__dl li { position: relative; padding-left: 20px; line-height: 1.5; }
+    .exp__dl li::before { content: "→"; position: absolute; left: 0; color: var(--tinta); font-family: var(--mano); }
+    .exp__links { display: flex; gap: 22px; margin-top: var(--cuad); font-weight: 700; }
+    .exp__links a { text-decoration: underline; text-decoration-color: var(--tinta); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .foto { position: relative; display: block; padding: 10px 10px 34px; background: #fff; box-shadow: 0 12px 22px -14px rgba(20, 25, 35, 0.55); transform: rotate(-1.2deg); transition: transform 400ms cubic-bezier(.2,.7,.2,1); text-decoration: none; }
+    .foto:hover { transform: rotate(0deg) scale(1.02); }
+    .foto img, .foto svg { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; background: #f2f2f2; }
+    .foto figcaption, .foto span { position: absolute; left: 14px; bottom: 6px; font-family: var(--mano); color: var(--lapiz); font-size: 1rem; }
+    .foto::before, .foto::after { content: ""; position: absolute; top: -12px; width: 90px; height: 26px; background: var(--cinta); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    .foto::before { left: 18px; transform: rotate(-6deg); }
+    .foto::after { right: 18px; transform: rotate(5deg); }
+    .margen-nota { position: absolute; left: calc(var(--izq) * -1 - 20px); top: 6px; width: calc(var(--izq) - 6px); font-family: var(--mano); color: var(--margen-rojo); font-size: 0.95rem; line-height: 1.2; text-align: right; transform: rotate(-4deg); }
+
+    /* Método de trabajo */
+    .metodo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); margin-top: calc(var(--cuad) * 2); }
+    .metodo h3 { font-family: var(--serif); font-weight: 800; font-size: 1.4rem; }
+    .metodo p { margin-top: 8px; line-height: 1.6; color: var(--gris); }
+    .metodo svg { width: 100%; height: 120px; margin-bottom: 8px; }
+    .herr { margin-top: calc(var(--cuad) * 2); font-size: 1.1rem; line-height: 1.9; }
+    .herr b { font-family: var(--mano); font-weight: 400; color: var(--tinta); font-size: 1.2rem; margin-right: 6px; }
+
+    /* Conclusión y contacto */
+    .contacto .tema { font-size: clamp(2.4rem, 1.4rem + 4vw, 5rem); max-width: 14ch; }
+    .enlaces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; margin-top: calc(var(--cuad) * 2); max-width: 860px; }
+    .enlaces a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 2px solid var(--lapiz); text-decoration: none; font-family: var(--serif); font-weight: 800; font-size: 1.6rem; }
+    .enlaces a span { font-family: var(--mano); font-weight: 400; font-size: 1.05rem; color: var(--tinta); }
+    .enlaces a:hover { color: var(--tinta); border-color: var(--tinta); }
+    .firma { margin-top: calc(var(--cuad) * 3); font-family: var(--mano); font-size: 2rem; color: var(--tinta); transform: rotate(-3deg); transform-origin: left; display: inline-block; }
+    .pie { max-width: 1240px; margin: 0 auto; padding: 24px var(--margen) 40px; color: var(--gris); font-size: 0.9rem; }
+
+    @media (max-width: 900px) {
+      .barra nav { display: none; }
+      .portada, .experimento, .metodo, .enlaces { grid-template-columns: 1fr; }
+      .experimento:nth-child(even) .foto { order: 0; }
+      .postit { position: relative; right: auto; top: auto; margin: 0 0 18px auto; }
+      .margen-nota { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .dibuja { stroke-dashoffset: 0; } .aparece { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="barra">
+    <a class="barra__nom" href="#inicio">Andreé Vargas</a>
+    <nav aria-label="Secciones"><a href="#experimentos">Proyectos</a><a href="#metodo">Cómo trabajo</a><a href="#contacto">Contacto</a></nav>
+  </header>
+
+  <main>
+    <section class="hoja" id="inicio" aria-labelledby="nombre">
+      <p class="fecha mano">Fecha <span id="fecha"></span></p>
+      <div class="portada">
+        <div>
+          <h1 class="nombre" id="nombre">Andreé Vargas</h1>
+          <p class="nota-nombre mano"><svg viewBox="0 0 46 30" aria-hidden="true"><path class="ec-trazo" d="M42 26C30 26 14 20 6 6M6 6l1 10M6 6l9 3"/></svg>desarrollador, de Trujillo</p>
+          <p class="lead">Estudio <mark>Ingeniería Química</mark> en la UNT e <mark>Ingeniería de Sistemas e IA</mark> en la UPAO. Construyo software de la base de datos a la interfaz, con la misma libreta en la que resuelvo balances de materia.</p>
+          <div class="acciones">
+            <a class="boton" href="#experimentos">Ver proyectos</a>
+            <a class="boton" href="https://andr2116d.online/cv/">Descargar CV</a>
+          </div>
+        </div>
+        <div class="pizarra">
+          <p class="postit">Abierto a colaborar en backend, frontend, IA y software para la industria química.</p>
+          <svg class="ecuacion" viewBox="0 0 520 250" role="img" aria-label="Balance de materia escrito a mano: entrada menos salida más generación menos consumo igual a acumulación, y una flecha hacia el mismo proceso escrito en código.">
+            <text class="ec-texto aparece" x="10" y="64" style="--d:.2s">E − S + G − C = A</text>
+            <path class="ec-trazo dibuja" style="--l:420;--d:.9s" d="M6 82c120 6 260 4 400-2"/>
+            <text class="ec-chico aparece" x="14" y="118" style="--d:1.6s">lo que entra, menos lo que sale…</text>
+            <text class="ec-chico aparece" x="14" y="146" style="--d:2s">es lo mismo en un reactor que en un servidor</text>
+            <path class="ec-trazo dibuja" style="--l:200;--d:2.4s" d="M300 160c20 30 30 50 26 82M326 242l-12-14M326 242l10-16"/>
+          </svg>
+          <pre class="codigo" aria-label="El mismo balance escrito en Python"><code id="codigo"></code><span class="cursor" aria-hidden="true"></span></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="hoja" id="experimentos" aria-labelledby="exp-titulo">
+      <h2 class="tema" id="exp-titulo"><span class="subrayado">Proyectos</span></h2>
+      <p class="tema-sub">Los anoto como experimentos: qué problema había, qué probé y qué salió. Algunos los hice solo y otros en equipo.</p>
+      <div id="lista"></div>
+    </section>
+
+    <section class="hoja" id="metodo" aria-labelledby="metodo-titulo">
+      <h2 class="tema" id="metodo-titulo"><span class="subrayado">Cómo trabajo</span></h2>
+      <p class="tema-sub">Empecé a programar por curiosidad: quería entender cómo funcionaba por dentro una web. Hoy llevo dos ingenierías en paralelo, ambas en sexto ciclo.</p>
+      <div class="metodo">
+        <div>
+          <svg viewBox="0 0 300 120" aria-hidden="true"><rect class="ec-trazo" x="100" y="20" width="100" height="80" rx="6" stroke-dasharray="7 6"/><path class="ec-trazo" d="M20 50h76M92 44l8 6-8 6M204 76h76M276 70l8 6-8 6"/><text class="ec-chico" x="128" y="66">E−S=A</text></svg>
+          <h3>Primero, el balance</h3>
+          <p>Antes de escribir código dibujo qué entra, qué sale y qué se acumula. Es lo primero que aprendí en química.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 300 120" aria-hidden="true"><rect class="ec-trazo" x="14" y="40" width="70" height="44" rx="4"/><rect class="ec-trazo" x="116" y="40" width="70" height="44" rx="4"/><rect class="ec-trazo" x="218" y="40" width="70" height="44" rx="4"/><path class="ec-trazo" d="M86 62h28M188 62h28"/><text class="ec-chico" x="30" y="68">API</text><text class="ec-chico" x="132" y="68">cola</text><text class="ec-chico" x="230" y="68">base</text></svg>
+          <h3>Después, el sistema</h3>
+          <p>APIs, colas, bases de datos y despliegues. Las mismas operaciones, ahora en servidores y con pruebas.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 300 120" aria-hidden="true"><circle class="ec-trazo" cx="60" cy="40" r="9"/><circle class="ec-trazo" cx="60" cy="84" r="9"/><circle class="ec-trazo" cx="150" cy="24" r="9"/><circle class="ec-trazo" cx="150" cy="62" r="9"/><circle class="ec-trazo" cx="150" cy="100" r="9"/><circle class="ec-trazo" cx="240" cy="62" r="9"/><path class="ec-trazo" d="M69 40l72-16M69 40l72 22M69 40l72 60M69 84l72-60M69 84l72-22M69 84l72 16M159 24l72 38M159 62h72M159 100l72-38"/></svg>
+          <h3>Y lo que aprendo</h3>
+          <p>Aprendizaje por refuerzo y redes neuronales sobre grafos, como el modelo de los 83 distritos de La Libertad.</p>
+        </div>
+      </div>
+      <p class="herr"><b>Backend:</b> Go, Python, FastAPI, Node.js, Java, Celery. <b>Frontend:</b> TypeScript, Next.js, React, Vue, Tailwind CSS, Astro. <b>Datos e IA:</b> PyTorch, pandas, scikit-learn, PostgreSQL, Redis, MongoDB. <b>Infraestructura:</b> AWS, Docker, Terraform, Vercel, Git, Linux.</p>
+    </section>
+
+    <section class="hoja contacto" id="contacto" aria-labelledby="contacto-titulo">
+      <h2 class="tema" id="contacto-titulo">Conclusión: hablemos</h2>
+      <p class="tema-sub">Busco seguir aprendiendo en proyectos reales. Si tienes uno, o una oportunidad donde pueda aportar, escríbeme.</p>
+      <div class="enlaces">
+        <a href="https://www.linkedin.com/in/johel-andre%C3%A9-vargas-villanueva-2309862b8">LinkedIn <span>perfil profesional</span></a>
+        <a href="https://github.com/andr2116d">GitHub <span>@andr2116d</span></a>
+        <a href="https://www.instagram.com/andvtr_2">Instagram <span>@andvtr_2</span></a>
+        <a href="https://andr2116d.online/cv/">Currículum <span>PDF en A4</span></a>
+      </div>
+      <p class="firma">Andreé</p>
+    </section>
+  </main>
+  <footer class="pie">Johel Andreé Vargas Villanueva, Trujillo</footer>
+
+  <script src="proyectos.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      const hoy = new Date();
+      document.getElementById("fecha").textContent = `${hoy.getDate()} / ${hoy.getMonth() + 1} / ${hoy.getFullYear()}`;
+
+      /* El balance, ahora escrito como código; se tipea una vez */
+      const lineas = [
+        ['<span class="c"># balance de materia, versión servidor</span>'],
+        ['<span class="k">def</span> <span class="f">acumulacion</span>(entra, sale, genera, consume):'],
+        ['    <span class="k">return</span> entra - sale + genera - consume'],
+        [''],
+        ['<span class="f">acumulacion</span>('],
+        ['    entra=<span class="s">"commits"</span>, sale=<span class="s">"deploys"</span>,'],
+        ['    genera=<span class="s">"lo que aprendo"</span>, consume=<span class="s">"bugs"</span>)'],
+      ].map((l) => l[0]);
+      const codigo = document.getElementById("codigo");
+      const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (quieto) codigo.innerHTML = lineas.join("\n");
+      else {
+        let i = 0;
+        setTimeout(function sig() {
+          codigo.innerHTML = lineas.slice(0, ++i).join("\n");
+          if (i < lineas.length) setTimeout(sig, 380);
+        }, 2600);
+      }
+
+      /* Experimentos */
+      const NOTAS = {
+        quikko: "¡cada clic en vivo!",
+        "unitru-academic": "las credenciales nunca se guardan",
+        "gemelo-socioeconomico": "83 nodos, 1 grafo",
+        deconsta: "ninguna capa decide sola",
+        "serverless-image-processor": "cero access keys",
+        "la-previa": "aprobaba los PR del equipo",
+      };
+      document.getElementById("lista").innerHTML = PROYECTOS.map((p, k) => {
+        const vista = p.img
+          ? `<img src="${p.img}" alt="Captura de ${esc(p.name)}"${/la-previa|unitru/.test(p.id) ? ' style="object-position:center"' : ""}>`
+          : `<svg viewBox="0 0 640 400" role="img" aria-label="Boceto del pipeline en AWS"><rect width="640" height="400" fill="#fbfaf6"/>${["API Gateway", "S3", "SQS", "Lambda"].map((t, i) => `<rect class="ec-trazo" x="${34 + i * 150}" y="160" width="118" height="80" rx="6"/><text class="ec-chico" x="${93 + i * 150}" y="206" text-anchor="middle">${t}</text>`).join("")}<path class="ec-trazo" d="M152 200h32M302 200h32M452 200h32"/></svg>`;
+        return `<article class="experimento">
+          <a class="foto" href="${p.demo || p.repo}" target="_blank" rel="noopener" aria-label="Abrir ${esc(p.name)}">${vista}<span>${esc(p.name)}</span></a>
+          <div>
+            <p class="margen-nota" aria-hidden="true">${esc(NOTAS[p.id] || "")}</p>
+            <p class="exp__n">Experimento n.º ${k + 1}${p.team ? ", en equipo" : ""}</p>
+            <h3>${esc(p.name)}</h3>
+            <p class="exp__lema">${esc(p.tagline)}</p>
+            <dl class="exp__dl">
+              <div><dt>Problema</dt><dd>${esc(p.problem)}</dd></div>
+              <div><dt>Método</dt><dd><ul>${p.approach.slice(0, 3).map((a) => `<li>${esc(a)}</li>`).join("")}</ul></dd></div>
+              <div><dt>Materiales</dt><dd>${p.stack.map(esc).join(", ")}</dd></div>
+            </dl>
+            <p class="exp__links">${p.demo ? `<a href="${p.demo}" target="_blank" rel="noopener">Probar la demo</a>` : ""}<a href="${p.repo}" target="_blank" rel="noopener">Ver el código</a></p>
+          </div>
+        </article>`;
+      }).join("");
+    })();
+  </script>
+</body>
+</html>
