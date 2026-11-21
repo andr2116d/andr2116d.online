@@ -32,7 +32,7 @@ const PAL = {
     sp1: "#B5402B", sp2: "#2D7672", sp3: "#E0A72E", sp4: "#3B5B8E", spw: "#F6F0E4", spk: "#2A211A",
     ch0: "#1D1A20", ch1: "#EC4A92", ch2: "#F3D33B", ch3: "#46C46A", ch4: "#F0813A",
     glass: "#D9E4E3", glass2: "#9FB4B4", liq: "#5E9C8B", liq2: "#86BFAE", roto: "#3A3B40", roto2: "#2B2C30",
-    moto: "#B7472F", moto2: "#8E3522", plyl: "#B99467", aoc: "rgba(60,35,15,.075)", asph: "#8E8678", panel: "#4E6680", seaD: "#5F8784", hic: "rgba(255,248,232,.55)", skin: "#8A5E3F", pel: "#8F877A", pel2: "#6E675C", beak: "#D0A04A", bulb: .55, hazard: "#D9A72C",
+    moto: "#B7472F", moto2: "#8E3522", plyl: "#B99467", aoc: "rgba(60,35,15,.075)", asph: "#8E8678", panel: "#4E6680", seaD: "#5F8784", hic: "rgba(255,248,232,.55)", luzA: .22, luzB: .2, skin: "#8A5E3F", pel: "#8F877A", pel2: "#6E675C", beak: "#D0A04A", bulb: .55, hazard: "#D9A72C",
   },
   dark: {
     sky1: "#0C1120", sky2: "#1B1F31", hill1: "#171B2A", hill2: "#1F2335", cloud: "#2A2F44",
@@ -50,7 +50,7 @@ const PAL = {
     sp1: "#C8573F", sp2: "#3F8E89", sp3: "#D7A845", sp4: "#5677AA", spw: "#CFC6B6", spk: "#141218",
     ch0: "#121015", ch1: "#E0508F", ch2: "#E3C845", ch3: "#52BD72", ch4: "#E0823F",
     glass: "#5D6A78", glass2: "#3E4957", liq: "#3E7F70", liq2: "#5FA593", roto: "#1C1C22", roto2: "#141418",
-    moto: "#9E3E2A", moto2: "#76301F", plyl: "#6A513A", aoc: "rgba(0,0,0,.13)", asph: "#1D1C26", panel: "#26344A", seaD: "#0B1622", hic: "rgba(255,226,180,.16)", skin: "#5A4033", pel: "#4A4752", pel2: "#36343D", beak: "#B88E45", bulb: 1, hazard: "#B98F2C",
+    moto: "#9E3E2A", moto2: "#76301F", plyl: "#6A513A", aoc: "rgba(0,0,0,.13)", asph: "#1D1C26", panel: "#26344A", seaD: "#0B1622", hic: "rgba(255,226,180,.16)", luzA: .06, luzB: .35, skin: "#5A4033", pel: "#4A4752", pel2: "#36343D", beak: "#B88E45", bulb: 1, hazard: "#B98F2C",
   },
 };
 
@@ -207,6 +207,7 @@ const PSTEP = (pr, lang, k) => ({ lab: [kfmt(pr.loc, lang) + (lang === "es" ? " 
 /* ---------- primitives ---------- */
 let SH = [];
 let NOSH = false;
+let REAL = false; // luz y sombras más naturales: degradado en las caras y sombras difusas
 function shadow(x, y, w, d, h) { if (NOSH) return; const a = h * .55, b = h * .14; SH.push(poly([[x, y], [x + w, y], [x + w + a, y + b], [x + w + a, y + d + b], [x + a, y + d + b], [x, y + d]].map(p => [p[0], p[1], .004]), "sh")); }
 function box(x, y, z, w, d, h, cls = "adobe", o = {}) {
   const T = z + h;
@@ -222,7 +223,9 @@ function box(x, y, z, w, d, h, cls = "adobe", o = {}) {
     const a1 = Math.min(.6, h * .42), a2 = a1 * .45;
     [a1, a2].forEach(a => { s += poly([[x, y + d, 0], [x + w, y + d, 0], [x + w, y + d, a], [x, y + d, a]], "ao") + poly([[x + w, y, 0], [x + w, y + d, 0], [x + w, y + d, a], [x + w, y, a]], "ao"); });
   }
+  if (REAL && h >= .3 && (w > .3 || d > .3)) s += poly(L, "luz", ' fill="url(#gLuzL)"') + poly(R, "luz", ' fill="url(#gLuzR)"');
   s += poly(top, "t");
+  if (REAL && (w > .6 || d > .6)) s += poly(top, "luz", ' fill="url(#gLuzT)"');
   if (w > .2 || d > .2) s += pl([[x, y + d, T], [x + w, y + d, T], [x + w, y, T]], "hi");
   return s + (o.extra || "") + "</g>";
 }
@@ -904,6 +907,10 @@ function sceneDefs(p) {
 <pattern id="rockS" patternUnits="userSpaceOnUse" width="46" height="38"><circle cx="6" cy="8" r="1.6" fill="${p.ar}"/><circle cx="30" cy="20" r="1.1" fill="${p.ar}"/><path d="M18 30l5 -3l4 2M38 6l3 4" stroke="${p.ar}" stroke-width="1" fill="none"/><circle cx="40" cy="32" r="2" fill="${p.al}"/></pattern>
 <pattern id="brickS" patternUnits="userSpaceOnUse" width="30" height="16"><path d="M0 .5H30M0 8.5H30M15 .5V8.5M.5 8.5V16" fill="none" stroke="${p.brick}" stroke-width="1.2"/></pattern>
 <filter id="fBlur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+<linearGradient id="gLuzL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6e4" stop-opacity="${p.luzA}"/><stop offset=".55" stop-color="#fff6e4" stop-opacity="0"/><stop offset="1" stop-color="#1e1206" stop-opacity="${p.luzB}"/></linearGradient>
+<linearGradient id="gLuzR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6e4" stop-opacity="${p.luzA * .5}"/><stop offset=".5" stop-color="#1e1206" stop-opacity="0"/><stop offset="1" stop-color="#1e1206" stop-opacity="${p.luzB * 1.4}"/></linearGradient>
+<linearGradient id="gLuzT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6e4" stop-opacity="${p.luzA * .8}"/><stop offset="1" stop-color="#fff6e4" stop-opacity="0"/></linearGradient>
+<filter id="fSombra" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.2"/></filter>
 <radialGradient id="gRed"><stop offset="0" stop-color="#E5533A" stop-opacity=".7"/><stop offset="1" stop-color="#E5533A" stop-opacity="0"/></radialGradient>
 <radialGradient id="gGlow"><stop offset="0" stop-color="#F6B851" stop-opacity=".55"/><stop offset="1" stop-color="#F6B851" stop-opacity="0"/></radialGradient>
 </defs>`;
@@ -912,6 +919,7 @@ function build(lang, theme, opts = {}) {
   const t = TXT[lang], p = PAL[theme], N = ORDER.length, CYC = N * STEP;
   const W = opts.ancho || W0, H = opts.alto || H0;
   LANG = lang;
+  REAL = !!opts.realista;
   SH = [];
   const css = sceneCSS(p, CYC);
 
@@ -1016,7 +1024,7 @@ function build(lang, theme, opts = {}) {
     return b;
   })();
 
-  s += SH.join("");
+  s += REAL ? `<g class="sombras" filter="url(#fSombra)">${SH.join("")}</g>` : SH.join("");
   const grp = id => { const [x0, y0, x1, y1] = REGION[id], i = ORDER.indexOf(id), d = ` style="animation-delay:${f(i * STEP)}s"`; return `<g class="zone" data-zone="${id}">${topQ(x0, y0, .01, x1 - x0, y1 - y0, "hl", d)}<g class="lift"${d}>${html[id]}</g></g>`; };
   s += behind + grp("reactores");
   // painter's order for the compounds and barrios: a box is behind another if it lies entirely at smaller x or smaller y
