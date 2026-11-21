@@ -38,6 +38,7 @@ var Distritos = (function () {
       `.senal{fill:none;stroke:${c.cable};stroke-width:1.4;stroke-dasharray:5 4;animation:senal 1.4s linear infinite}`,
       `@keyframes senal{to{stroke-dashoffset:-18}}`,
       `.ventana{fill:${c.luz};opacity:${tema === "dark" ? 1 : 0.55}}`,
+      `.curva{fill:none;stroke:${tema === "dark" ? "rgba(0,0,0,.35)" : "rgba(70,45,25,.28)"};stroke-width:.8;stroke-linecap:round}`,
       `.pila{fill:${c.roca[1]};stroke:rgba(40,25,10,.3);stroke-width:.6}.pila2{fill:#3E6E5C}`,
       `.vibra{animation:vibra .16s linear infinite alternate}@keyframes vibra{to{transform:translate(.6px,-.5px)}}`,
       `@media (prefers-reduced-motion:reduce){.mineral,.pulpaflujo,.burbuja,.senal,.vibra{animation:none}}`,
@@ -80,6 +81,18 @@ var Distritos = (function () {
         const d = Math.max(0, (nx * luz[0] + ny * luz[1] + luz[2]) / nl), ruido = ((Math.sin(ix * 12.9 + iy * 78.2) * 43758.5) % 1 + 1) % 1;
         const t = Math.min(1, Math.max(0, 1.05 - d * 1.15 + (ruido - 0.5) * 0.08));
         mina += `<polygon points="${[[x, y, z00], [x + paso, y, z10], [x + paso, y + paso, z11], [x, y + paso, z01]].map((q) => pt(...q).join(",")).join(" ")}" fill="${mezcla(r0, r2, t)}" stroke="${mezcla(r0, r2, t)}" stroke-width=".6"/>`;
+        // curvas de nivel de la celda (cuadrados marchantes), como los bancos de un tajo
+        const esq = [[x, y, z00], [x + paso, y, z10], [x + paso, y + paso, z11], [x, y + paso, z01]];
+        let curvas = "";
+        for (let nivel = 0.45; nivel < 9; nivel += 0.45) {
+          const cortes = [];
+          for (let k = 0; k < 4; k++) {
+            const a = esq[k], b = esq[(k + 1) % 4];
+            if ((a[2] - nivel) * (b[2] - nivel) < 0) { const u = (nivel - a[2]) / (b[2] - a[2]); cortes.push(pt(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, nivel)); }
+          }
+          for (let k = 0; k + 1 < cortes.length; k += 2) curvas += `M${cortes[k].join(" ")}L${cortes[k + 1].join(" ")}`;
+        }
+        if (curvas) mina += `<path class="curva" d="${curvas}"/>`;
       }
       // veta expuesta en la ladera
       mina += `<path d="${camino([[54.2, 4.6, alto(54.2, 4.6) + 0.03], [55.2, 4.2, alto(55.2, 4.2) + 0.03], [56.4, 4.5, alto(56.4, 4.5) + 0.03], [57.6, 4.0, alto(57.6, 4.0) + 0.03]])}" fill="none" stroke="#C9A227" stroke-width="3.2" stroke-linecap="round"/>`;
@@ -185,12 +198,5 @@ var Distritos = (function () {
     });
   }
 
-  /* Rótulos cartográficos de los distritos, en coordenadas del mundo */
-  const ROTULOS = [
-    { zona: "mina", cap: "Bocamina", nom: "La mina", en: [54.6, 4.4, 4.6] },
-    { zona: "planta", cap: "Planta concentradora", nom: "De commit a producción", en: [42.5, 10.2, 3.6] },
-    { zona: "control", cap: "Sala de control", nom: "Sistemas e IA", en: [47.2, 13.4, 2.4] },
-  ];
-
-  return { css, dibujar, ROTULOS };
+  return { css, dibujar };
 })();
