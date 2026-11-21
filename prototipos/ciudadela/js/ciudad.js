@@ -1,7 +1,7 @@
 /* Ciudadela isométrica en SVG: cada proyecto levanta su propio recinto, como en Chan Chan. */
 (function (root) {
 "use strict";
-const U = 24, ZH = 18.9, OX = 478, OY = 196, W = 1200, H = 800, STEP = 4.5;
+const U = 24, ZH = 18.9, OX = 478, OY = 196, W0 = 1200, H0 = 800, STEP = 4.5;
 const f = n => Math.round(n * 10) / 10, f3 = n => Math.round(n * 1000) / 1000;
 let DX = 0, EX = 0; // DX: current east shift (world units); EX: how much the compound grew to the east
 const P = (x, y, z = 0) => [OX + (x + DX - y) * U, OY + (x + DX + y) * U / 2 - z * ZH];
@@ -910,6 +910,7 @@ function sceneDefs(p) {
 }
 function build(lang, theme, opts = {}) {
   const t = TXT[lang], p = PAL[theme], N = ORDER.length, CYC = N * STEP;
+  const W = opts.ancho || W0, H = opts.alto || H0;
   LANG = lang;
   SH = [];
   const css = sceneCSS(p, CYC);
@@ -923,13 +924,13 @@ function build(lang, theme, opts = {}) {
   s += `<circle class="moon" cx="860" cy="92" r="15"/>`;
   { let c = ""; [[760, 120, 120, 14], [930, 86, 150, 16], [1090, 140, 110, 12], [640, 60, 90, 10]].forEach(([x, y, rx, ry]) => { c += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/><ellipse cx="${x + rx * .35}" cy="${y - ry * .6}" rx="${rx * .5}" ry="${ry * .9}"/>`; }); s += `<g class="cloud" filter="url(#fBlur)">${c}</g>`; }
   { let g = ""; [[980, 190], [994, 182], [1008, 176], [994, 198], [1010, 204], [1024, 210]].forEach(([x, y], i) => { g += `<path class="gull" style="animation-delay:${f(-i * .4)}s" d="M${x} ${y}q4 -4 8 0q4 -4 8 0"/>`; }); s += `<g class="vform">${g}</g>`; }
-  const ridge = (pts, cls) => `<path class="${cls}" d="M${pts.map(q => q.join(" ")).join("L")}L1200 800L0 800Z"/>`;
+  const ridge = (pts, cls) => { const fin = pts[pts.length - 1]; if (W > 1200) pts = pts.concat([[1290, fin[1] - 40], [1380, fin[1] - 110], [1470, fin[1] - 90], [1580, fin[1] - 170], [1690, fin[1] - 140], [1800, fin[1] - 210], [1920, fin[1] - 150], [2050, fin[1] - 190], [2180, fin[1] - 120], [W, fin[1] - 140]]); return `<path class="${cls}" d="M${pts.map(q => q.join(" ")).join("L")}L${W} ${H}L0 ${H}Z"/>`; };
   s += ridge([[0, 430], [90, 392], [170, 360], [250, 318], [330, 290], [410, 252], [470, 226], [520, 196], [565, 168], [600, 176], [640, 150], [690, 166], [730, 160], [790, 196], [860, 238], [930, 262], [1010, 300], [1090, 338], [1200, 380]], "hill1");
   s += ridge([[0, 470], [120, 430], [240, 380], [350, 336], [440, 296], [520, 262], [580, 236], [640, 222], [700, 232], [760, 224], [840, 252], [930, 286], [1030, 330], [1120, 372], [1200, 410]], "hill2");
   { let d = "", x0 = 230, x1 = 372, y = 368; for (let k = 0; k < 5; k++) { d += `M${x0 + k * 11} ${y - k * 6.5}H${x1 - k * 11}V${y - (k + 1) * 6.5}H${x0 + k * 11}Z`; } s += `<path class="huaca" d="${d}"/>`; }
   const sceneStart = s.length;
   // land
-  const WX = 44 + EX * 1.6, WY = 36 + EX * 1.3;
+  const WX = (opts.wx || 44) + EX * 1.6, WY = (opts.wy || 36) + EX * 1.3;
   s += box(0, 0, -.6, WX, WY, .6, "slab", { brick: false, shadow: false });
   // sea with a wavy shoreline
   const shore = []; for (let x = 0; x <= WX; x += .5) shore.push([x, 18.6 + .14 * Math.sin(x * 1.3) + .06 * Math.sin(x * 3.1), .002]);
@@ -1062,6 +1063,7 @@ function build(lang, theme, opts = {}) {
   // gulls
   { let g = ""; [[150, 520, 1], [176, 512, .8], [205, 600, 1.1], [232, 590, .9], [760, 262, .9], [784, 252, .7]].forEach(([x, y, k], i) => { g += `<path class="gull" style="animation-delay:${f(-i * 1.3)}s" d="M${x} ${y}q${f(3 * k)} ${f(-3 * k)} ${f(6 * k)} 0q${f(3 * k)} ${f(-3 * k)} ${f(6 * k)} 0"/>`; }); s += `<g class="gulls">${g}</g>`; }
 
+  if (opts.extra) s += opts.extra(root.Ciudadela.K, p);
   // labels
   let labs = "";
   ORDER.forEach(id => {
@@ -1074,14 +1076,14 @@ function build(lang, theme, opts = {}) {
   DX = 0;
   s += labs;
   // camera: as the citadel grows east, zoom out around the back corner so the horizon stays put
-  { const k = Math.min(1, 702 / ((28.4 + EX) * U));
+  if (!opts.mundo) { const k = Math.min(1, 702 / ((28.4 + EX) * U));
     if (k < 1) { // zoom out around the back corner, then slide the city toward the middle of the frame (only down/right, so the hills still meet the land)
       const c = P((CX0 + CXMAX + EX) / 2, (CY0 + CY1) / 2), cx = OX + (c[0] - OX) * k, cy = OY + (c[1] - OY) * k;
       const tx = Math.max(0, 640 - cx), ty = Math.max(0, Math.min(90, 470 - cy));
       s = s.slice(0, sceneStart) + `<g transform="translate(${f(tx)},${f(ty)}) translate(${OX},${OY}) scale(${f3(k)}) translate(${-OX},${-OY})">` + s.slice(sceneStart) + "</g>"; } }
 
   // title block: name, role, and a caption that follows the highlighted compound
-  if (!opts.bare) {
+  if (!opts.bare && !opts.mundo) {
     let tb = `<g class="tb" transform="translate(44,64)"><text class="n" y="0">Andreé Vargas</text>`;
     tb += `<rect x="2" y="16" width="232" height="9" fill="url(#netS)"/><rect class="tbband" x="2" y="16" width="232" height="9"/>`;
     tb += `<text class="r" y="52">${esc(t.role)}</text><text class="s" y="74" xml:space="preserve">${esc(t.studies)}</text><text class="s" y="94" xml:space="preserve">${esc(t.place)}</text>`;
@@ -1097,7 +1099,7 @@ function build(lang, theme, opts = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}"><title>${esc(title)}</title><style>${css}</style>${defs}${s}</svg>`;
 }
 
-root.Ciudadela = { build, W, H, K: { P, poly, pl, ln, box, topQ, faceL, faceR, cyl, person, dog, tree, torch, tag, onL, onR, pelican, flask, benzene, rotoplas, lights,
+root.Ciudadela = { build, W: W0, H: H0, K: { P, poly, pl, ln, box, hcyl, shadow, valve, nfpa, mototaxi, U, ZH, topQ, faceL, faceR, cyl, person, dog, tree, torch, tag, onL, onR, pelican, flask, benzene, rotoplas, lights,
   C, audi, CENTER, REGION, ciudadela, classify, getCITY: () => CITY, PROJECTS, setProjects, tiers, kfmt, east, getEX: () => EX, getAUD: () => AUD, NOW, LANGC, ROMAN, PSTEP, STEP, PAL, TXT, STACK, GRAF, esc, wrap, f, rng, sceneCSS, sceneDefs, setLang: l => { LANG = l; }, shReset: () => { SH = []; }, shTake: () => SH.join("") } };
 if (typeof module !== "undefined") module.exports = root.Ciudadela;
 })(typeof window !== "undefined" ? window : globalThis);
