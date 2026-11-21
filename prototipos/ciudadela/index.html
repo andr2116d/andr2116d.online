@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="es" data-tema="dia">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Andreé Vargas</title>
+  <meta name="description" content="Andreé Vargas: desarrollo backend y frontend desde Trujillo. Ingeniería Química en la UNT e Ingeniería de Sistemas e IA en la UPAO.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Besley:ital,wght@0,400..900;1,400..700&family=Overpass+Mono:wght@400;600&family=Overpass:ital,wght@0,300..800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/secciones.css">
+  <script>
+    /* Tema antes del primer pintado: preferencia guardada o la hora de Trujillo (UTC−5). */
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("tema"); } catch (e) {}
+      if (t !== "dia" && t !== "noche") {
+        var h = (new Date().getUTCHours() + 19) % 24;
+        t = h >= 6 && h < 18 ? "dia" : "noche";
+      }
+      document.documentElement.dataset.tema = t;
+    })();
+  </script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="barra">
+    <a class="marca" href="#ciudadela" aria-label="andr2116d, inicio">andr2116d<span aria-hidden="true">.</span></a>
+    <nav class="barra__nav" aria-label="Secciones">
+      <a href="#ciudadela">Ciudadela</a>
+      <a href="#proyectos">Proyectos</a>
+      <a href="#planta">Planta</a>
+      <a href="#stack">Stack</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <button class="tema" id="tema" type="button" aria-pressed="false">
+      <svg class="tema__sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+      <svg class="tema__luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg>
+      <span class="tema__txt">Noche</span>
+    </button>
+  </header>
+
+  <main id="contenido">
+    <!-- Portada: la ciudad completa -->
+    <section class="portada" id="ciudadela" aria-labelledby="nombre">
+      <div class="portada__texto">
+        <h1 id="nombre" class="nombre">Andreé Vargas</h1>
+        <div class="red-chimu" aria-hidden="true"></div>
+        <p class="portada__rol">Desarrollo backend y frontend. Estudio Ingeniería Química en la UNT e Ingeniería de Sistemas e IA en la UPAO.</p>
+        <p class="portada__lugar">Trujillo, Perú <span class="coord">8°06′ S 79°04′ O</span></p>
+      </div>
+
+      <div class="mapa" id="mapa">
+        <div class="mapa__vista" id="mapa-vista" tabindex="-1"></div>
+        <div class="mapa__rotulo" id="rotulo" role="status" aria-live="polite" hidden></div>
+        <div class="mapa__controles" role="group" aria-label="Zoom del plano">
+          <button type="button" data-zoom="1" aria-label="Acercar">+</button>
+          <button type="button" data-zoom="-1" aria-label="Alejar">−</button>
+          <button type="button" data-zoom="0" aria-label="Ver la ciudad completa">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="indice" aria-label="Recintos de la ciudadela">
+        <p class="indice__ayuda">Cada proyecto levanta su propia ciudadela, y su altura crece con las líneas de código. Toca un recinto para abrir su ficha.</p>
+        <ul class="indice__lista" id="indice"></ul>
+      </nav>
+    </section>
+
+    <!-- Ficha del recinto, se abre desde el mapa -->
+    <aside class="ficha" id="ficha" aria-labelledby="ficha-titulo" hidden>
+      <button class="ficha__cerrar" type="button" id="ficha-cerrar" aria-label="Cerrar ficha">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+      <div class="ficha__cuerpo" id="ficha-cuerpo"></div>
+    </aside>
+
+    <!-- Sobre mí, como cédula de museo -->
+    <section class="sala" id="sobre-mi" aria-labelledby="sala-titulo">
+      <div class="sala__cedula">
+        <p class="sala__lugar">Nik An, la casa del centro</p>
+        <h2 id="sala-titulo" class="titulo">Dos ingenierías, un mismo cuaderno</h2>
+        <p class="sala__lead">Soy de Trujillo y aprendí a programar por curiosidad: quería entender cómo funcionaba por dentro una web. Hoy llevo dos carreras en paralelo. La química me enseña a pensar en procesos; sistemas, a automatizarlos.</p>
+        <dl class="sala__pilares">
+          <div><dt>Construyo</dt><dd>APIs y aplicaciones completas, de la base de datos a la interfaz.</dd></div>
+          <div><dt>Aprendo</dt><dd>Inteligencia artificial: aprendizaje por refuerzo y redes neuronales sobre grafos.</dd></div>
+          <div><dt>Cuido</dt><dd>Código legible, pruebas y una arquitectura que se pueda explicar.</dd></div>
+        </dl>
+        <blockquote class="sala__cita">Paso de balances de materia a balanceadores de carga sin cambiar de cuaderno.</blockquote>
+      </div>
+      <div class="sala__lado">
+        <figure class="sala__formula" aria-labelledby="formula-pie">
+          <svg viewBox="0 0 420 300" id="formula" role="img" aria-label="Balance de materia: entrada menos salida más generación menos consumo igual a acumulación, con cada término leído como software."></svg>
+          <figcaption id="formula-pie">El balance de materia que uso en química, leído como un sistema.</figcaption>
+        </figure>
+        <dl class="sala__datos">
+          <div><dt>Química</dt><dd>Universidad Nacional de Trujillo, 6.º ciclo de 10</dd></div>
+          <div><dt>Sistemas e IA</dt><dd>Universidad Privada Antenor Orrego, 6.º ciclo de 10</dd></div>
+          <div><dt>En obra</dt><dd>doggie-assistant, en Go</dd></div>
+          <div><dt>Abierto a</dt><dd>Backend, frontend, IA y software para la industria química</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Proyectos: atlas de ciudadelas -->
+    <section class="atlas" id="proyectos" aria-labelledby="atlas-titulo">
+      <div class="seccion__cabeza">
+        <h2 id="atlas-titulo" class="titulo">Atlas de ciudadelas</h2>
+        <p>En Chan Chan cada gobernante levantaba su propia ciudadela. Aquí cada proyecto tiene la suya, dibujada en planta: un nivel de plataforma por cada vez que se duplican sus líneas de código.</p>
+      </div>
+      <div class="atlas__marco">
+        <ol class="atlas__lista" id="atlas-lista" role="tablist" aria-label="Proyectos" aria-orientation="vertical"></ol>
+        <article class="atlas__lamina" id="atlas-lamina" role="tabpanel" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <!-- Planta concentradora -->
+    <section class="planta" id="planta" aria-labelledby="planta-titulo">
+      <div class="seccion__cabeza">
+        <h2 id="planta-titulo" class="titulo">De commit a producción</h2>
+        <p>Una planta concentradora separa el metal valioso de toneladas de roca. Mi forma de trabajar sigue el mismo diagrama de flujo, y cada equipo corre con las herramientas que uso en esa etapa.</p>
+      </div>
+
+      <div class="planta__lamina">
+        <div class="planta__barra">
+          <p class="planta__codigo">Planta concentradora ANDR-2116, diagrama de flujo</p>
+          <label class="interruptor">
+            <input type="checkbox" id="capa-control" checked>
+            <span class="interruptor__pista" aria-hidden="true"></span>
+            Mostrar la capa de control
+          </label>
+        </div>
+        <div class="planta__dibujo" id="planta-dibujo"></div>
+      </div>
+
+      <div class="etapas" id="etapas">
+        <div class="etapas__pasos" role="tablist" aria-label="Etapas de la planta" id="etapas-pasos"></div>
+        <div class="etapas__detalle" id="etapas-detalle" role="tabpanel"></div>
+      </div>
+
+      <div class="control" aria-labelledby="control-titulo">
+        <div class="control__texto">
+          <h3 id="control-titulo" class="subtitulo">Sala de control</h3>
+          <p>Ninguna planta moderna se opera a ojo. Los sensores miden, un historiador guarda cada lectura y un modelo decide cuánto reactivo dosificar. Esa capa es la que estudio en Sistemas e IA.</p>
+          <ol class="lazo">
+            <li><b>Medir</b><span>Sensores de nivel, densidad y ley envían una señal cada segundo.</span></li>
+            <li><b>Guardar</b><span>Un historiador de series de tiempo, como InfluxDB, conserva cada lectura.</span></li>
+            <li><b>Predecir</b><span>Un modelo estima la ley antes de que llegue el análisis de laboratorio.</span></li>
+            <li><b>Actuar</b><span>El controlador ajusta la dosis de xantato y el lazo vuelve a empezar.</span></li>
+          </ol>
+        </div>
+        <div class="dcs" role="group" aria-label="Pantalla de la sala de control con mi actividad en GitHub">
+          <div class="dcs__cabeza"><span class="dcs__luz" aria-hidden="true"></span>Turno actual: actividad de los últimos 12 meses</div>
+          <dl class="dcs__kpis" id="kpis"></dl>
+          <div class="dcs__ley">
+            <p class="dcs__rotulo">Ley del concentrado, por lenguaje</p>
+            <div class="ley" id="ley"></div>
+          </div>
+          <figure class="dcs__cancha">
+            <figcaption class="dcs__rotulo">Cancha de mineral: contribuciones por semana</figcaption>
+            <div class="cancha" id="cancha"></div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stack: tabla periódica grande -->
+    <section class="tabla" id="stack" aria-labelledby="tabla-titulo">
+      <div class="seccion__cabeza">
+        <h2 id="tabla-titulo" class="titulo">Tabla periódica del stack</h2>
+        <p>Cada familia es una etapa de la planta. Elige un elemento para ver dónde lo uso.</p>
+      </div>
+      <div class="tabla__filtros" role="group" aria-label="Filtrar por familia" id="filtros"></div>
+      <div class="tabla__marco">
+        <div class="tabla__grilla" id="grilla"></div>
+        <article class="elemento" id="elemento" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <!-- Contacto: letreros de la Panamericana -->
+    <section class="via" id="contacto" aria-labelledby="via-titulo">
+      <div class="seccion__cabeza">
+        <h2 id="via-titulo" class="titulo">Por la Panamericana Norte</h2>
+        <p>Estoy abierto a colaborar en backend, frontend, IA y software para la industria química. Escoge una salida.</p>
+      </div>
+      <div class="via__letreros" id="letreros"></div>
+      <div class="via__pista" aria-hidden="true"><div class="via__linea"></div></div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>Johel Andreé Vargas Villanueva, Trujillo 2026</p>
+    <a href="#ciudadela">Volver a la ciudadela</a>
+  </footer>
+
+  <script src="js/iconos.js"></script>
+  <script src="js/actividad.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/ciudad.js"></script>
+  <script src="js/comun.js"></script>
+  <script src="js/mapa.js"></script>
+  <script src="js/atlas.js"></script>
+  <script src="js/planta.js"></script>
+  <script src="js/tabla.js"></script>
+  <script src="js/pagina.js"></script>
+</body>
+</html>
