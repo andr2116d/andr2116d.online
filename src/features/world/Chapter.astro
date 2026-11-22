@@ -1,0 +1,116 @@
+---
+/**
+ * A chapter of the tour: a card that stays pinned while its steps scroll past. Each step
+ * tells the map what to show (camera, highlighted zone, active marker). Without
+ * JavaScript the card is an ordinary section and every view is listed.
+ */
+import type { Lang } from "@/shared/i18n/config";
+import { worldCopy } from "./world.content";
+
+export interface StepDef {
+  id: string;
+  camera: string;
+  air?: number;
+  zone?: string;
+  extra?: string[];
+  marker?: string;
+  /** Zones of the map that lead to this step when clicked. */
+  zones?: string[];
+  /** Tab label and optional second line. */
+  tab?: string;
+  sub?: string;
+}
+
+interface Props {
+  id: string;
+  lang: Lang;
+  steps: StepDef[];
+  /** Marker groups visible during the chapter. */
+  markers?: string;
+  /** Fixed free area for the map on large screens: "x,y,w,h" as fractions. */
+  free?: string;
+  wide?: boolean;
+  table?: boolean;
+  tabsLabel?: string;
+  labelledby: string;
+}
+
+const { id, lang, steps, markers = "", free, wide, table, tabsLabel, labelledby } = Astro.props;
+const copy = worldCopy[lang].steps;
+const many = steps.length > 1;
+const tabs = many && steps.every((s) => s.tab);
+---
+
+<section
+  class:list={["capitulo", `capitulo--${id}`, { "capitulo--pasos": many }]}
+  id={id}
+  data-capitulo
+  data-marcas={markers}
+  data-libre={free}
+  aria-labelledby={labelledby}
+>
+  <div class="capitulo__fijo">
+    <article class:list={["tarjeta", { "tarjeta--ancha": wide, "tarjeta--tabla": table }]}>
+      <slot name="cabeza" />
+      {
+        tabs && (
+          <nav class="pestanas" aria-label={tabsLabel}>
+            <ul role="list">
+              {steps.map((s, k) => (
+                <li>
+                  <button
+                    type="button"
+                    data-ir={`${id}:${s.id}`}
+                    aria-current={k === 0 ? "step" : undefined}
+                  >
+                    {s.tab}
+                    {s.sub && <span>{s.sub}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+      <slot />
+      {
+        many && (
+          <div class="pasos-nav">
+            <button type="button" class="pasos-nav__b" data-mover="-1" disabled>
+              {copy.previous}
+            </button>
+            <span
+              class="pasos-nav__n"
+              data-contador
+              data-plantilla={copy.of(0, 0).replace("0", "{n}").replace("0", "{t}")}
+              aria-live="polite"
+            >
+              {copy.of(1, steps.length)}
+            </span>
+            <button type="button" class="pasos-nav__b" data-mover="1">
+              {copy.next}
+            </button>
+          </div>
+        )
+      }
+    </article>
+    <slot name="fuera" />
+  </div>
+  <div class="capitulo__pasos" aria-hidden="true">
+    {
+      steps.map((s) => (
+        <div
+          class="paso"
+          data-paso
+          data-id={s.id}
+          data-camera={s.camera}
+          data-air={s.air}
+          data-zone={s.zone}
+          data-extra={s.extra?.join(" ")}
+          data-marker={s.marker}
+          data-zones={s.zones?.join(" ")}
+        />
+      ))
+    }
+  </div>
+</section>
