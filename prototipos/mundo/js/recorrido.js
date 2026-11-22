@@ -56,7 +56,7 @@
     const estilos = [...svg.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("");
     svg = svg.replace("<svg ", '<svg class="mapa" ').replace("</style>", ESTILO_MAPA + "</style>");
     sombra.innerHTML = `<style>${ESTILO}</style><canvas></canvas>` + svg.replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ') +
-      `<svg class="vida" xmlns="http://www.w3.org/2000/svg" viewBox="${RB.join(" ")}" width="${RB[2]}" height="${RB[3]}" aria-hidden="true"><style>${estilos}${quieto ? "*{animation:none!important}" : ""}</style></svg>`;
+      `<svg class="vida" xmlns="http://www.w3.org/2000/svg" viewBox="${RB.join(" ")}" width="${RB[2]}" height="${RB[3]}" aria-hidden="true"><style>${estilos}${Vida.css(tema)}${quieto ? "*{animation:none!important}" : ""}</style>${Vida.svg(K)}</svg>`;
     lienzo = sombra.querySelector("svg.mapa");
     vida = sombra.querySelector("svg.vida");
     bits = sombra.querySelector("canvas");
