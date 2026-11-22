@@ -229,6 +229,8 @@ export class Tour {
     if (!force && c === this.current.c && s === this.current.s && this.started)
       return;
     const changed = c !== this.current.c || !this.started;
+    // the first card is already on screen: animating it in would only delay its paint
+    const first = !this.started;
     this.current = { c, s };
     this.started = true;
     const ch = this.chapter,
@@ -260,12 +262,12 @@ export class Tour {
       if (a.hash.slice(1) === ch.id) a.setAttribute("aria-current", "location");
       else a.removeAttribute("aria-current");
     }
-    if (changed) {
+    if (changed && !first) {
       ch.card.classList.remove("entra");
       void ch.card.offsetWidth;
       ch.card.classList.add("entra");
-      ch.el.classList.add("visto");
     }
+    if (changed) ch.el.classList.add("visto");
     if (this.exploring) return;
     this.markers.cover = ch.card;
     this.markers.showGroups(ch.markers);
