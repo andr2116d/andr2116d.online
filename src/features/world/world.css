@@ -231,7 +231,9 @@ html:not(.mundo-activo) .marcas {
 }
 
 /* Exploring shows every marker: name only, the rest on hover or when chosen */
-.marcas[data-ver="explora"] .marca:not(.activa, :hover, :focus-visible) .marca__cap {
+.marcas[data-ver="explora"]
+  .marca:not(.activa, :hover, :focus-visible)
+  .marca__cap {
   display: none;
 }
 
@@ -895,20 +897,62 @@ html:not(.mundo-activo) :is(.pestanas, .pasos-nav, .bajar) {
     box-shadow 160ms;
 }
 
-.el[data-col="1"] { grid-column: 1; --col: 1; }
-.el[data-col="2"] { grid-column: 2; --col: 2; }
-.el[data-col="3"] { grid-column: 3; --col: 3; }
-.el[data-col="4"] { grid-column: 4; --col: 4; }
-.el[data-col="5"] { grid-column: 5; --col: 5; }
-.el[data-col="6"] { grid-column: 6; --col: 6; }
-.el[data-col="7"] { grid-column: 7; --col: 7; }
-.el[data-col="8"] { grid-column: 8; --col: 8; }
-.el[data-col="9"] { grid-column: 9; --col: 9; }
-.el[data-col="10"] { grid-column: 10; --col: 10; }
-.el[data-row="1"] { grid-row: 1; --row: 1; }
-.el[data-row="2"] { grid-row: 2; --row: 2; }
-.el[data-row="3"] { grid-row: 3; --row: 3; }
-.el[data-row="4"] { grid-row: 4; --row: 4; }
+.el[data-col="1"] {
+  grid-column: 1;
+  --col: 1;
+}
+.el[data-col="2"] {
+  grid-column: 2;
+  --col: 2;
+}
+.el[data-col="3"] {
+  grid-column: 3;
+  --col: 3;
+}
+.el[data-col="4"] {
+  grid-column: 4;
+  --col: 4;
+}
+.el[data-col="5"] {
+  grid-column: 5;
+  --col: 5;
+}
+.el[data-col="6"] {
+  grid-column: 6;
+  --col: 6;
+}
+.el[data-col="7"] {
+  grid-column: 7;
+  --col: 7;
+}
+.el[data-col="8"] {
+  grid-column: 8;
+  --col: 8;
+}
+.el[data-col="9"] {
+  grid-column: 9;
+  --col: 9;
+}
+.el[data-col="10"] {
+  grid-column: 10;
+  --col: 10;
+}
+.el[data-row="1"] {
+  grid-row: 1;
+  --row: 1;
+}
+.el[data-row="2"] {
+  grid-row: 2;
+  --row: 2;
+}
+.el[data-row="3"] {
+  grid-row: 3;
+  --row: 3;
+}
+.el[data-row="4"] {
+  grid-row: 4;
+  --row: 4;
+}
 
 .el:hover {
   transform: translateY(-3px);
