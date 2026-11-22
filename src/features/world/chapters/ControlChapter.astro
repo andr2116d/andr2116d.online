@@ -1,0 +1,74 @@
+---
+import Chapter from "../Chapter.astro";
+import { SECTION_IDS, type Lang } from "@/shared/i18n/config";
+import { DOSE, best, chart, curve, grade, percent, recovery } from "../hmi.model";
+import { worldCopy } from "../world.content";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const copy = worldCopy[lang].control;
+const id = SECTION_IDS.controlRoom[lang];
+const d0 = DOSE.start;
+const x0 = chart.x(d0).toFixed(1);
+const xb = chart.x(best).toFixed(1);
+---
+
+<Chapter
+  id={id}
+  lang={lang}
+  labelledby="sala-titulo"
+  markers="sala"
+  wide
+  steps={[{ id: "sala", camera: "sala", air: 1.05, zone: "control", extra: ["control", "flotacion"], marker: "d-sala", zones: ["control"] }]}
+>
+  <Fragment slot="cabeza">
+    <h2 id="sala-titulo">{copy.title}</h2>
+    <p class="intro">{copy.intro}</p>
+    <div class="hmi" data-hmi>
+      <p class="hmi__cab"><b>{copy.panel}</b><span>{copy.simulation}</span></p>
+      <svg class="hmi__graf" viewBox="0 0 320 150" role="img" aria-label={copy.chartLabel}>
+        <g class="hmi__ejes" aria-hidden="true">
+          <path d="M34 16V128H284"></path>
+          <text x="30" y="20" text-anchor="end">100</text>
+          <text x="30" y="131" text-anchor="end">0</text>
+          <text x="288" y="20">40</text>
+          <text x="288" y="131">0</text>
+          <text x="34" y="144">{DOSE.min} g/t</text>
+          <text x="284" y="144" text-anchor="end">{DOSE.max} g/t</text>
+        </g>
+        <path class="hmi__opt" d={`M${xb} 16V128`}></path>
+        <path class="hmi__rec" d={curve(recovery, chart.yRecovery)}></path>
+        <path class="hmi__ley" d={curve(grade, chart.yGrade)}></path>
+        <text class="hmi__et hmi__et--rec" x={chart.x(DOSE.max) - 4} y={chart.yRecovery(recovery(DOSE.max)) - 6} text-anchor="end">{copy.recovery.toLowerCase()}</text>
+        <text class="hmi__et hmi__et--ley" x={chart.x(DOSE.max) - 4} y={chart.yGrade(grade(DOSE.max)) + 14} text-anchor="end">{copy.grade.toLowerCase()}</text>
+        <text class="hmi__et" x={chart.x(best) + 4} y="26">{copy.best}</text>
+        <path class="hmi__cursor" data-cursor d={`M${x0} 16V128`}></path>
+        <circle class="hmi__p hmi__p--rec" data-punto="rec" r="4" cx={x0} cy={chart.yRecovery(recovery(d0)).toFixed(1)}></circle>
+        <circle class="hmi__p hmi__p--ley" data-punto="ley" r="4" cx={x0} cy={chart.yGrade(grade(d0)).toFixed(1)}></circle>
+      </svg>
+      <label class="hmi__control">
+        <span>{copy.dose}</span>
+        <output for="hmi-dosis">{d0} g/t</output>
+        <input id="hmi-dosis" data-dosis type="range" min={DOSE.min} max={DOSE.max} step="1" value={d0} />
+      </label>
+      <div class="hmi__lect">
+        <p><span>{copy.recovery}</span><b data-lectura="rec">{percent(recovery(d0), lang)}</b></p>
+        <p><span>{copy.grade}</span><b data-lectura="ley">{percent(grade(d0), lang)}</b></p>
+      </div>
+      <button class="boton hmi__auto" type="button" data-auto>{copy.auto}</button>
+    </div>
+    <p class="nota">{copy.note}</p>
+    <ol class="lazo" role="list">
+      {copy.loop.map(([verb, what]) => <li><b>{verb}.</b> {what}</li>)}
+    </ol>
+  </Fragment>
+  <template data-ficha>
+    <p class="cap">{copy.title}</p>
+    <h3>{lang === "es" ? "IA y procesos" : "AI & processes"}</h3>
+    <p>{copy.intro}</p>
+    <p>{copy.note}</p>
+  </template>
+</Chapter>
