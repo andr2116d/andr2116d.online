@@ -1,0 +1,208 @@
+{
+  "ancho": 2300,
+  "alto": 1300,
+  "rb": [
+    -700,
+    -450,
+    3700,
+    2200
+  ],
+  "camaras": {
+    "inicio": [
+      58,
+      139.3,
+      2174.4,
+      1095.9
+    ],
+    "contacto": [
+      58,
+      139.3,
+      2174.4,
+      1095.9
+    ],
+    "obra": [
+      953.2,
+      684.5,
+      312,
+      205.1
+    ],
+    "stack": [
+      1164.4,
+      719.9,
+      864,
+      479.3
+    ],
+    "sala": [
+      1116.4,
+      735.6,
+      662.4,
+      365.2
+    ],
+    "sobre-mi": [
+      322,
+      307.7,
+      266.4,
+      182.3
+    ],
+    "quimica": [
+      173.2,
+      205.7,
+      316.8,
+      207.5
+    ],
+    "sistemas": [
+      1145.2,
+      586.1,
+      312,
+      205.1
+    ],
+    "todo": [
+      40,
+      140,
+      2220,
+      1060
+    ],
+    "todo-movil": [
+      260,
+      300,
+      1150,
+      760
+    ],
+    "quikko": [
+      582.4,
+      434.3,
+      285.6,
+      191.9
+    ],
+    "unitru-academic": [
+      977.2,
+      493.7,
+      254.4,
+      176.3
+    ],
+    "gemelo-socioeconomico": [
+      871.6,
+      550.1,
+      223.2,
+      160.7
+    ],
+    "deconsta": [
+      449.2,
+      240.5,
+      348,
+      223.1
+    ],
+    "serverless-image-processor": [
+      773.2,
+      602.9,
+      192,
+      145.1
+    ],
+    "la-previa": [
+      702.4,
+      367.1,
+      348,
+      223.1
+    ]
+  },
+  "marcas": {
+    "obra": [
+      1109.2,
+      762.5
+    ],
+    "d-ciudad": [
+      983.2,
+      575.6
+    ],
+    "d-planta": [
+      1529.2,
+      924.8
+    ],
+    "d-sala": [
+      1572.4,
+      1056.5
+    ],
+    "d-quimica": [
+      331.6,
+      269.7
+    ],
+    "d-sistemas": [
+      1301.2,
+      656.5
+    ],
+    "d-nikan": [
+      455.2,
+      366.7
+    ],
+    "d-mina": [
+      2047.6,
+      929.8
+    ],
+    "quikko": [
+      725.2,
+      494.3
+    ],
+    "unitru-academic": [
+      1104.4,
+      545.9
+    ],
+    "gemelo-socioeconomico": [
+      983.2,
+      594.5
+    ],
+    "deconsta": [
+      623.2,
+      316.1
+    ],
+    "serverless-image-processor": [
+      869.2,
+      639.5
+    ],
+    "la-previa": [
+      876.4,
+      442.7
+    ]
+  },
+  "terreno": [
+    [
+      478,
+      208
+    ],
+    [
+      2389.8,
+      1163.9
+    ],
+    [
+      1933.8,
+      1391.9
+    ],
+    [
+      22,
+      436
+    ]
+  ],
+  "recursos": {
+    "light": {
+      "mapa": "/mundo/mapa-light.6b2db04806.svg",
+      "vida": "/mundo/vida-light.4848ee4d94.svg",
+      "css": "/mundo/mundo-light.b6086bb0a9.css",
+      "bits": {
+        "2220": "/mundo/mapa-light-2220.1183a0b0a4.webp",
+        "3700": "/mundo/mapa-light-3700.f3e40f88a9.webp"
+      }
+    },
+    "dark": {
+      "mapa": "/mundo/mapa-dark.6ee3d3bddb.svg",
+      "vida": "/mundo/vida-dark.351e8070a4.svg",
+      "css": "/mundo/mundo-dark.6d7bd93d19.css",
+      "bits": {
+        "2220": "/mundo/mapa-dark-2220.bedf1b6a4d.webp",
+        "3700": "/mundo/mapa-dark-3700.fbc508d478.webp"
+      }
+    }
+  },
+  "anchos": [
+    3700,
+    2220
+  ]
+}
