@@ -1053,6 +1053,12 @@ function build(lang, theme, opts = {}) {
     e += `<g class="carN">${veh(31.33, 17.2, "combi", 1.0, .55)}${box(31.33, 17.2, .3, .5, 1.0, .08, "stripe", { brick: false, shadow: false })}</g>`;
     e += `<g class="carN c2">${veh(31.33, 17.2, "truck", .45, .55)}${veh(31.33, 17.7, "cargo", 1.3, .7)}</g>`;
     e += `<g class="carS">${veh(32.17, -1.4, "car", .75, .38)}</g>`;
+    if (opts.mundo) { // más tráfico en el mundo: tráileres y autos en ambos sentidos
+      e += `<g class="carN" style="animation-delay:-3s">${veh(31.33, 17.2, "car", .75, .38)}</g>`;
+      e += `<g class="carN" style="animation-delay:-12s">${veh(31.33, 17.2, "truck", .45, .55)}${veh(31.33, 17.7, "cargo", 1.6, .75)}</g>`;
+      e += `<g class="carS" style="animation-delay:-9s">${veh(32.17, -2.85, "cargo", 1.6, .75)}${veh(32.17, -1.2, "truck", .45, .55)}</g>`;
+      e += `<g class="carS" style="animation-delay:-1s">${veh(32.17, -1.4, "combi", 1.0, .55)}${box(32.17, -1.4, .3, .5, 1.0, .08, "stripe", { brick: false, shadow: false })}</g>`;
+    }
     e += `<style>@keyframes carN{0%{transform:translate(0,0);opacity:0}4%,92%{opacity:1}100%{transform:translate(${f(B[0] - A[0])}px,${f(B[1] - A[1])}px);opacity:0}}@keyframes carS{0%{transform:translate(0,0);opacity:0}4%,92%{opacity:1}100%{transform:translate(${f(A[0] - B[0])}px,${f(A[1] - B[1])}px);opacity:0}}</style>`;
     e += tree(36.5, 12.6, 1) + tree(41.2, 15.2, .85) + tree(30.2, 12.4, .9);
     return e;
