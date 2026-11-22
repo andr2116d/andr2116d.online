@@ -12,7 +12,8 @@ const value = (d: number) => recovery(d) * (grade(d) - 12);
 
 export const best = (() => {
   let b: number = DOSE.min;
-  for (let d: number = DOSE.min; d <= DOSE.max; d += 0.5) if (value(d) > value(b)) b = d;
+  for (let d: number = DOSE.min; d <= DOSE.max; d += 0.5)
+    if (value(d) > value(b)) b = d;
   return b;
 })();
 
@@ -23,7 +24,10 @@ export const chart = {
   yGrade: (g: number) => 128 - (g / 40) * 112,
 };
 
-export function curve(fn: (d: number) => number, y: (v: number) => number): string {
+export function curve(
+  fn: (d: number) => number,
+  y: (v: number) => number,
+): string {
   let path = "";
   for (let d: number = DOSE.min; d <= DOSE.max; d += 1)
     path += `${path ? "L" : "M"}${chart.x(d).toFixed(1)} ${y(fn(d)).toFixed(1)}`;

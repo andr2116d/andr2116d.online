@@ -1,6 +1,7 @@
 import type { Localized } from "@/shared/i18n/config";
 
-export type Group = "backend" | "frontend" | "data" | "bases" | "cloud" | "tools";
+export type Group =
+  "backend" | "frontend" | "data" | "bases" | "cloud" | "tools";
 
 export interface Element {
   id: string;
@@ -331,7 +332,13 @@ export const elements: Element[] = [
     icon: "typescript",
     col: 10,
     row: 1,
-    usedIn: ["quikko", "unitru-academic", "gemelo-socioeconomico", "deconsta", "la-previa"],
+    usedIn: [
+      "quikko",
+      "unitru-academic",
+      "gemelo-socioeconomico",
+      "deconsta",
+      "la-previa",
+    ],
     description: {
       es: "Tipos claros en los frontends de mis proyectos y en el backend NestJS de La Previa.",
       en: "Clear types across my project frontends and La Previa’s NestJS backend.",
