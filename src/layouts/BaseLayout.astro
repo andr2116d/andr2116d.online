@@ -32,7 +32,7 @@ const hasTranslation = translated !== seo.alternates[seo.lang];
     <meta name="color-scheme" content="light dark" />
     <ThemeScript />
     <Font cssVariable="--font-figtree" preload />
-    <Font cssVariable="--font-dm-serif" preload />
+    <Font cssVariable="--font-dm-serif" preload={[{ style: "normal" }]} />
     <SeoHead {...seo} />
     <meta
       name="theme-color"
