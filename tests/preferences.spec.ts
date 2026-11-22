@@ -63,14 +63,14 @@ test.describe("color scheme", () => {
     const background = await page.evaluate(
       () => getComputedStyle(document.body).backgroundColor,
     );
-    expect(background).toBe("rgb(13, 13, 17)");
+    expect(background).toBe("rgb(12, 17, 32)");
 
     await page.emulateMedia({ colorScheme: "light" });
     await expect
       .poll(() =>
         page.evaluate(() => getComputedStyle(document.body).backgroundColor),
       )
-      .toBe("rgb(246, 245, 249)");
+      .toBe("rgb(191, 211, 216)");
   });
 
   test("choosing the system theme again goes back to following the system", async ({
