@@ -52,6 +52,9 @@
       "type": "output"
     }
   ],
+  "world": {
+    "loc": 57000
+  },
   "image": "../../assets/projects/deconsta.webp",
   "es": {
     "kind": "Producto · Automatización con IA",

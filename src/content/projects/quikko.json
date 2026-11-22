@@ -39,6 +39,9 @@
       "type": "output"
     }
   ],
+  "world": {
+    "loc": 16700
+  },
   "image": "../../assets/projects/quikko.png",
   "es": {
     "kind": "Producto · Full stack",

@@ -38,6 +38,11 @@
       "type": "output"
     }
   ],
+  "world": {
+    "loc": 1900,
+    "short": "Image Processor",
+    "kind": "stele"
+  },
   "es": {
     "kind": "Cloud · Proyecto en equipo",
     "tagline": "Un pipeline de imágenes en AWS, descrito como código.",

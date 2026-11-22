@@ -40,6 +40,9 @@
       "type": "output"
     }
   ],
+  "world": {
+    "loc": 7200
+  },
   "image": "../../assets/projects/unitru-academic.png",
   "es": {
     "kind": "Producto · Educación",

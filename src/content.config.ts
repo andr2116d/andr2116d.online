@@ -44,6 +44,12 @@ const projects = defineCollection({
       stack: z.array(z.string()).min(1),
       languages: z.array(z.string()).min(1),
       flow: z.array(flowStep).min(3).max(6),
+      /** Citadel on the home map: `loc` (lines of code in the repository) sets its size. */
+      world: z.object({
+        loc: z.number().int().positive(),
+        short: z.string().optional(),
+        kind: z.enum(["stele", "antenna", "graph", "net", "quipu"]).optional(),
+      }),
       image: image().optional(),
       es: copy,
       en: copy,

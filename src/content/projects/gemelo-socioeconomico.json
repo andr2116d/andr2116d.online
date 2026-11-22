@@ -47,6 +47,10 @@
       "type": "output"
     }
   ],
+  "world": {
+    "loc": 3000,
+    "short": "Gemelo LL"
+  },
   "image": "../../assets/projects/gemelo-socioeconomico.png",
   "es": {
     "kind": "Datos · Inteligencia artificial",

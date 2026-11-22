@@ -42,6 +42,9 @@
       "type": "store"
     }
   ],
+  "world": {
+    "loc": 41900
+  },
   "image": "../../assets/projects/la-previa.png",
   "es": {
     "kind": "Producto · Proyecto en equipo",
