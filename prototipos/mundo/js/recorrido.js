@@ -19,33 +19,63 @@
 
   K.setProjects(DATOS.proyectos);
 
-  /* ---------- Mundo dentro de un shadow root, para que sus estilos no se mezclen ---------- */
+  /* ---------- Mundo dentro de un shadow root, para que sus estilos no se mezclen ----------
+     El mapa es estático. Mientras la cámara se mueve se muestra una copia en mapa de bits
+     que solo se traslada y escala (trabajo de la GPU); al detenerse vuelve el SVG nítido. */
   const host = document.getElementById("mundo");
   const sombra = host.attachShadow({ mode: "open" });
   const ESTILO = `
-    :host { display: block; width: 100%; height: 100%; }
-    svg { display: block; width: 100%; height: 100%; }
+    :host { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; }
+    svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; visibility: hidden; pointer-events: none; }
+    :host(.moviendo) canvas { visibility: visible; }
+    :host(.moviendo) svg { visibility: hidden; }
+  `;
+  const ESTILO_MAPA = `
+    *, *::before, *::after { animation: none !important; transition: none !important; }
     .zone, .zona-extra { cursor: pointer; }
-    .zone .hl { animation: none !important; opacity: 0; transition: opacity .3s; }
-    .zone.activa .hl, .zone:hover .hl { opacity: 1; fill-opacity: .2; }
-    .lift { animation: none !important; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
-    .zone.activa .lift { transform: translateY(-5px); }
-    .zona-extra { transition: filter .3s; }
+    .zone .hl { opacity: 0; }
+    .zone.activa .hl { opacity: 1; fill-opacity: .2; }
     .zona-extra.activa { filter: drop-shadow(0 0 2px #F2B54C) drop-shadow(0 0 6px rgba(242,181,76,.65)); }
-    .zona-extra:hover { filter: brightness(1.08); }
     .lab, .lead, .leaddot, .step, .tick, .tickon { display: none; }
     .luz, .sombras { pointer-events: none; }
-    .burbuja { animation-duration: var(--burbuja, 2.2s) !important; }
   `;
+  // zona del mundo que se pinta en el mapa de bits, con margen alrededor del lienzo
+  const RB = [-700, -450, ANCHO + 1400, ALTO + 900];
+  let bits = null, bitsListo = false, version = 0;
 
   function dibujar() {
     const tema = raiz.dataset.tema === "noche" ? "dark" : "light";
     let svg = C.build("es", tema, { mundo: true, realista: true, ancho: ANCHO, alto: ALTO, wx: 64, extra: (k) => Distritos.dibujar(k, tema) });
-    svg = svg.replace("</style>", Distritos.css(tema) + "</style>").replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ');
-    sombra.innerHTML = `<style>${ESTILO}</style>` + svg;
+    svg = svg.replace("</style>", Distritos.css(tema) + ESTILO_MAPA + "</style>");
+    sombra.innerHTML = `<style>${ESTILO}</style><canvas></canvas>` + svg.replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ');
     lienzo = sombra.querySelector("svg");
-    aplicarVista(vista);
+    bits = sombra.querySelector("canvas");
+    bitsListo = false;
+    asentar();
     marcar();
+    const v = ++version;
+    setTimeout(() => rasterizar(svg, v), 250);
+  }
+
+  async function rasterizar(svg, v) {
+    const S = esMovil() ? 0.7 : 1;
+    const txt = svg.replace(`width="${ANCHO}" height="${ALTO}" viewBox="0 0 ${ANCHO} ${ALTO}"`, `width="${RB[2] * S}" height="${RB[3] * S}" viewBox="${RB.join(" ")}"`);
+    const url = URL.createObjectURL(new Blob([txt], { type: "image/svg+xml" }));
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      if (v !== version) return;
+      bits.width = RB[2] * S; bits.height = RB[3] * S;
+      bits.style.width = RB[2] + "px"; bits.style.height = RB[3] + "px";
+      bits.getContext("2d").drawImage(img, 0, 0, bits.width, bits.height);
+      bitsListo = true;
+    } catch (e) {
+      bitsListo = false;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   }
 
   /* ---------- Cámara ---------- */
@@ -102,10 +132,26 @@
     return [(sx - v[0]) * k + (W - v[2] * k) / 2, (sy - v[1]) * k + (H - v[3] * k) / 2];
   }
 
+  let moviendo = false;
+  function empezar() {
+    if (moviendo || !bitsListo || quieto) return;
+    moviendo = true;
+    host.classList.add("moviendo");
+  }
+  /* Deja el SVG nítido en la vista actual */
+  function asentar() {
+    moviendo = false;
+    host.classList.remove("moviendo");
+    aplicarVista(vista);
+  }
+
   function aplicarVista(v) {
     if (!lienzo) return;
-    lienzo.setAttribute("viewBox", v.map((n) => n.toFixed(1)).join(" "));
     const W = host.clientWidth, H = host.clientHeight;
+    if (moviendo) {
+      const k = Math.max(W / v[2], H / v[3]);
+      bits.style.transform = `translate3d(${((W - v[2] * k) / 2 + (RB[0] - v[0]) * k).toFixed(2)}px, ${((H - v[3] * k) / 2 + (RB[1] - v[1]) * k).toFixed(2)}px, 0) scale(${k.toFixed(5)})`;
+    } else lienzo.setAttribute("viewBox", v.map((n) => n.toFixed(1)).join(" "));
     // lo que queda detrás de la tarjeta tampoco se marca
     const t = !explorando && secciones[actual.c].querySelector(".tarjeta"), r = t && t.getBoundingClientRect();
     marcas.forEach((m) => {
@@ -119,13 +165,13 @@
   function irA(v, dur = 1100) {
     destino = v;
     cancelAnimationFrame(anim);
-    if (quieto) { vista = v.slice(); aplicarVista(vista); return; }
+    if (quieto) { vista = v.slice(); asentar(); return; }
+    empezar();
     const desde = vista.slice(), t0 = performance.now();
     const paso = (t) => {
       const u = Math.min(1, (t - t0) / dur), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
       vista = desde.map((a, i) => a + (v[i] - a) * e);
-      aplicarVista(vista);
-      if (u < 1) anim = requestAnimationFrame(paso);
+      if (u < 1) { aplicarVista(vista); anim = requestAnimationFrame(paso); } else asentar();
     };
     anim = requestAnimationFrame(paso);
   }
@@ -140,8 +186,7 @@
     el.dataset.ver = l.ver.join(" ");
     if (l.lado) el.dataset.lado = l.lado;
     if (l.menor) el.classList.add("marca--menor");
-    const iconos = l.iconos ? `<span class="marca__iconos">${l.iconos.map((k) => LOGO(k)).join("")}</span>` : "";
-    el.innerHTML = `<span class="marca__caja"><span class="marca__cap">${l.cap}</span><span class="marca__nom">${l.nombre}</span>${iconos}</span>`;
+    el.innerHTML = `<span class="marca__caja"><span class="marca__cap">${l.cap}</span><span class="marca__nom">${l.nombre}</span></span>`;
     capaMarcas.appendChild(el);
     let svg = null;
     const pos = l.en();
@@ -161,11 +206,12 @@
     const vistas = c.pasos.some((p) => p.html) ? `<div class="vistas">${c.pasos.map((p, k) => `<div class="vista" id="${c.id === "proyectos" ? "p-" : ""}${p.id}" data-paso="${k}"${k ? " hidden" : ""}>${p.html}</div>`).join("")}</div>` : "";
     return `
     <section class="capitulo capitulo--${c.id}${varios ? " capitulo--pasos" : ""}" id="${c.id}" data-c="${i}" aria-labelledby="${c.id}-t" style="--pasos:${c.pasos.length}">
-      <div class="capitulo__fijo"><article class="tarjeta${c.ancho ? " tarjeta--ancha" : ""}">${c.cabeza.replace(/<(h1|h2)([^>]*)>/, `<$1$2 id="${c.id}-t">`)}${tabs}${vistas}</article></div>
+      <div class="capitulo__fijo"><article class="tarjeta${c.ancho ? " tarjeta--ancha" : ""}${c.tabla ? " tarjeta--tabla" : ""}">${c.cabeza.replace(/<(h1|h2)([^>]*)>/, `<$1$2 id="${c.id}-t">`)}${tabs}${vistas}</article></div>
       <div class="capitulo__pasos" aria-hidden="true">${c.pasos.map((p, k) => `<div class="paso" data-c="${i}" data-p="${k}"></div>`).join("")}</div>
     </section>`;
   }).join("");
   const secciones = [...relato.querySelectorAll(".capitulo")];
+  ELEMENTOS.iniciar(document.getElementById("stack"));
 
   const indice = document.getElementById("indice");
   indice.innerHTML = `<ol>${CAPITULOS.map((c) => `<li><a href="#${c.id}" data-c="${c.id}"><span>${c.titulo}</span></a></li>`).join("")}</ol>`;
@@ -201,7 +247,7 @@
     ents.forEach((e) => { if (e.isIntersecting) activar(+e.target.dataset.c, +e.target.dataset.p); });
   }, { rootMargin: "-50% 0px -50% 0px" });
   relato.querySelectorAll(".paso").forEach((s) => obs.observe(s));
-  addEventListener("resize", () => { if (!explorando) { vista = encuadre(pasoActual().camara); destino = vista.slice(); } aplicarVista(vista); });
+  addEventListener("resize", () => { if (!explorando) { vista = encuadre(pasoActual().camara); destino = vista.slice(); } asentar(); });
 
   /* Lleva a un paso del recorrido, o abre su ficha si se está explorando */
   function ir([capId, pasoId]) {
@@ -221,8 +267,8 @@
 
   /* Tocar un lugar del mundo lleva a su paso */
   const ZONA = { nikan: ["quien", "sobre-mi"], reactores: ["quien", "quimica"], servidores: ["quien", "sistemas"], obra: ["proyectos", "obra"],
-    mina: ["habilidades", "mina"], tolva: ["habilidades", "chancado"], chancado: ["habilidades", "chancado"], planta: ["habilidades", "chancado"], cribado: ["habilidades", "cribado"],
-    molienda: ["habilidades", "flotacion"], flotacion: ["habilidades", "flotacion"], espesado: ["habilidades", "despacho"], despacho: ["habilidades", "despacho"], control: ["sala", "sala"] };
+    control: ["sala", "sala"] };
+  ["mina", "tolva", "chancado", "planta", "cribado", "molienda", "flotacion", "espesado", "despacho"].forEach((z) => (ZONA[z] = ["stack", "stack"]));
   DATOS.proyectos.forEach((p) => (ZONA[p.id] = ["proyectos", p.id]));
   sombra.addEventListener("click", (e) => {
     if (arrastre.movido) return;
@@ -312,10 +358,11 @@
     if (Math.abs(dx) + Math.abs(dy) > 4) arrastre.movido = true;
     const k = Math.min(arrastre.v[2] / host.clientWidth, arrastre.v[3] / host.clientHeight);
     cancelAnimationFrame(anim);
+    if (arrastre.movido) empezar();
     vista = destino = [arrastre.v[0] - dx * k, arrastre.v[1] - dy * k, arrastre.v[2], arrastre.v[3]];
     aplicarVista(vista);
   });
-  host.addEventListener("pointerup", () => { arrastre.activo = false; setTimeout(() => (arrastre.movido = false), 0); });
+  host.addEventListener("pointerup", () => { arrastre.activo = false; if (moviendo) asentar(); setTimeout(() => (arrastre.movido = false), 0); });
 
   /* ---------- Tema ---------- */
   const bTema = document.getElementById("tema");
@@ -328,9 +375,8 @@
   });
   pintarTema();
 
-  dibujar();
   vista = encuadre(pasoActual().camara);
   destino = vista.slice();
-  aplicarVista(vista);
+  dibujar();
   secciones[0].querySelector(".tarjeta").classList.add("entra");
 })();
