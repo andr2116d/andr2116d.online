@@ -9,6 +9,9 @@ export default [
       "dist/",
       ".astro/",
       "prototipos/",
+      // Generador del mapa: se ejecuta al crear los recursos, con su propio estilo compacto.
+      "src/features/world/engine/",
+      "public/mundo/",
       "reports/",
       "test-results/",
       "playwright-report/",

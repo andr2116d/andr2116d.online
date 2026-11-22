@@ -5,3 +5,6 @@ pnpm-lock.yaml
 reports/
 test-results/
 playwright-report/
+src/features/world/engine/
+public/mundo/
+src/features/world/world.manifest.json
