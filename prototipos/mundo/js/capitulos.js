@@ -13,6 +13,8 @@ var CAPITULOS, LUGARES, LOGO;
   /* Textos del sitio para cada ciudadela */
   const TEXTO = { quikko: "quikko", unitru: "unitru-academic", gemelo: "gemelo-socioeconomico", deconsta: "deconsta", previa: "la-previa", lambda: "serverless-image-processor" };
   const texto = (id) => PROYECTOS.find((p) => p.id === TEXTO[id]);
+  // "Producto · Proyecto en equipo" se lee como "producto"; el equipo se indica aparte
+  const tipo = (kind) => { const [a, b] = kind.split("·").map((x) => x.trim().toLowerCase()); return b && !/equipo/.test(b) ? b : a; };
 
   const logo = (clave, clase = "") => {
     const i = ICONS[clave];
@@ -49,7 +51,7 @@ var CAPITULOS, LUGARES, LOGO;
     const img = t.img ? `<a class="captura" href="${t.demo || t.repo}" target="_blank" rel="noopener"><img src="${t.img}" alt="Captura de ${esc(t.name)}"${/la-previa|unitru/.test(t.id) ? ' style="object-position:center"' : ""}></a>` : "";
     pasosP.push({
       id: pr.id, tab: ROMANO[k], nombre: NOMBRE[pr.id], zona: pr.id, camara: { zona: pr.id, aire: 2.3 },
-      html: `<p class="cap">Ciudadela ${ROMANO[k]}, ${esc(t.kind.split("·").pop().trim().toLowerCase())}${t.team ? ", en equipo" : ""}</p>
+      html: `<p class="cap">Ciudadela ${ROMANO[k]}, ${esc(tipo(t.kind))}${t.team ? ", en equipo" : ""}</p>
         <h3>${esc(t.name)}</h3><p class="sub">${esc(t.tagline)}</p>
         ${img}
         <div class="acciones">${t.demo ? `<a class="boton" href="${t.demo}" target="_blank" rel="noopener">Abrir demo</a>` : ""}<a class="boton boton--claro" href="${t.repo}" target="_blank" rel="noopener">Ver código</a></div>
