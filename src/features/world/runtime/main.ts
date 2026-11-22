@@ -21,13 +21,33 @@ if (host && layer && supported) {
   camera.watch((v) => markers.place(v));
   const tour = new Tour(camera, markers, stage);
 
+  // The map waits for the first interaction or a moment after load, so it never
+  // competes with the text that is the largest paint of the page.
   const idle = (fn: () => void) =>
     "requestIdleCallback" in window
       ? requestIdleCallback(fn, { timeout: 1500 })
       : setTimeout(fn, 200);
-  const load = () => stage.load(resolvedTheme());
-  if (document.readyState === "complete") idle(load);
-  else addEventListener("load", () => idle(load), { once: true });
+  let started = false;
+  const load = () => {
+    if (!started) return;
+    void stage.load(resolvedTheme());
+  };
+  const start = () => {
+    if (started) return;
+    started = true;
+    idle(load);
+  };
+  const soon = () => setTimeout(start, 1200);
+  if (document.readyState === "complete") soon();
+  else addEventListener("load", soon, { once: true });
+  for (const type of [
+    "pointerdown",
+    "keydown",
+    "wheel",
+    "touchstart",
+    "scroll",
+  ])
+    addEventListener(type, start, { once: true, passive: true });
 
   new MutationObserver(load).observe(document.documentElement, {
     attributes: true,
