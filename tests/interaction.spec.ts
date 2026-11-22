@@ -61,26 +61,57 @@ test("mobile menu opens, closes with Escape and closes after navigating", async 
   await expect(menu).toBeHidden();
 
   await button.click();
-  await menu.getByRole("link", { name: "Sobre mí" }).click();
+  await menu.getByRole("link", { name: "Quién soy" }).click();
   await expect(menu).toBeHidden();
   await expect(page).toHaveURL(/#formacion$/);
 });
 
 test("periodic table works with arrow keys", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#stack");
   await page.locator("#el-go").focus();
   await page.keyboard.press("ArrowDown");
   await expect(page.locator("#el-python")).toBeChecked();
-  await expect(page.locator('[data-detail="python"]')).toBeVisible();
-  await expect(page.locator('[data-detail="go"]')).toBeHidden();
+  await expect(page.locator("#el-detalle-python")).toBeVisible();
+  await expect(page.locator("#el-detalle-go")).toBeHidden();
 });
 
-test("reduced motion keeps the hero art still", async ({ page }) => {
+test("the tour moves between project steps with the keyboard", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Ver proyectos" }).click();
+  // the chapter is active once the scroll reaches it
+  await expect(page.locator("#proyectos")).toHaveClass(/visto/);
+  const counter = page.locator("#proyectos [data-contador]");
+  await expect(counter).toHaveText("1 de 7");
+  await page.keyboard.press("ArrowRight");
+  await expect(counter).toHaveText("2 de 7");
+  await expect(
+    page.locator('[data-vista="unitru-academic"].vista--activa'),
+  ).toBeVisible();
+});
+
+test("exploring opens a card for a place and returns to the tour", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("[data-explorar]").click();
+  await expect(page.locator("#explora")).toBeVisible();
+  await page.locator('#explora [data-lugar="sala-de-control:sala"]').click();
+  await expect(page.locator("#ficha")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#ficha")).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#explora")).toBeHidden();
+});
+
+test("reduced motion keeps the tour still", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const toggle = page.locator("[data-motion-toggle]");
-  await expect(toggle).toHaveAttribute("data-state", "paused");
-  await expect(toggle).toContainText("Animar");
+  const name = await page
+    .locator(".estado__punto")
+    .evaluate((el) => getComputedStyle(el).animationName);
+  expect(name).toBe("none");
 });
 
 test("pages have no horizontal overflow or console errors", async ({
@@ -108,14 +139,16 @@ test.describe("without JavaScript", () => {
   test("content and core navigation still work", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Johel Andreé",
+      "Andreé Vargas",
     );
-    await expect(page.locator(".project-card")).toHaveCount(6);
+    // Every project is listed when the tour cannot run
+    await expect(page.locator("#proyectos [data-vista]")).toHaveCount(7);
+    await expect(page.locator('[data-vista="la-previa"] h3')).toBeVisible();
     await page.locator('label[for="el-redis"]').click();
-    await expect(page.locator('[data-detail="redis"]')).toBeVisible();
+    await expect(page.locator("#el-detalle-redis")).toBeVisible();
     // Controls that need JavaScript are hidden instead of broken.
     await expect(page.locator("[data-theme-toggle]")).toBeHidden();
-    await expect(page.locator("[data-motion-toggle]")).toBeHidden();
+    await expect(page.locator("[data-explorar]")).toBeHidden();
   });
 });
 
@@ -129,7 +162,9 @@ test.describe("CV", () => {
       request,
     }) => {
       await page.goto(path);
-      await expect(page.locator(`a[href="${pdf}"][download]`)).toBeVisible();
+      await expect(
+        page.locator(`.cv-toolbar a[href="${pdf}"][download]`),
+      ).toBeVisible();
       const response = await request.get(pdf);
       expect(response.status()).toBe(200);
       expect(response.headers()["content-type"]).toContain("application/pdf");
