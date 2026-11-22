@@ -33,7 +33,7 @@ var ELEMENTOS = (function () {
 
   function html() {
     const celdas = LISTA.map((x) => `
-      <button type="button" class="el el--${x.fam}${x.usa.length ? "" : " el--suelto"}" style="grid-column:${x.col};grid-row:${x.fila}" data-el="${x.z}" aria-label="${esc(x.name)}, ${FAMILIAS[x.fam]}">
+      <button type="button" class="el el--${x.fam}${x.usa.length ? "" : " el--suelto"}" style="grid-column:${x.col};grid-row:${x.fila};--i:${x.z}" data-el="${x.z}" aria-label="${esc(x.name)}, ${FAMILIAS[x.fam]}">
         <span class="el__z">${x.z}</span>${LOGO(x.icon, "el__logo")}<b class="el__sim">${x.sim}</b><span class="el__nom">${esc(CORTO[x.name] || x.name)}</span>
       </button>`).join("");
     const leyenda = Object.entries(FAMILIAS).map(([k, v]) => `<li><button type="button" class="fam fam--${k}" data-fam="${k}" aria-pressed="false">${v}</button></li>`).join("");
