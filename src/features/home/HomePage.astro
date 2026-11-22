@@ -1,10 +1,14 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import Hero from "@/features/hero/Hero.astro";
-import ProjectsSection from "@/features/projects/ProjectsSection.astro";
-import EducationSection from "@/features/education/EducationSection.astro";
-import StackSection from "@/features/stack/StackSection.astro";
-import ContactSection from "@/features/contact/ContactSection.astro";
+import Stage from "@/features/world/Stage.astro";
+import IntroChapter from "@/features/world/chapters/IntroChapter.astro";
+import ProjectsChapter from "@/features/world/chapters/ProjectsChapter.astro";
+import StackChapter from "@/features/world/chapters/StackChapter.astro";
+import ControlChapter from "@/features/world/chapters/ControlChapter.astro";
+import AboutChapter from "@/features/world/chapters/AboutChapter.astro";
+import ContactChapter from "@/features/world/chapters/ContactChapter.astro";
+import { getProjects } from "@/features/projects/lib/projects";
+import "@/features/world/world.css";
 import { SITE } from "@/shared/config/site";
 import { paths, type Lang } from "@/shared/i18n/config";
 import {
@@ -20,6 +24,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+const projects = await getProjects();
 const site = Astro.site ?? new URL(`https://${SITE.domain}`);
 
 const meta = {
@@ -61,10 +66,15 @@ const jsonLd = graph([
   image={{ src: `/og/${lang}/home.png`, alt: meta.imageAlt }}
   type="profile"
   jsonLd={jsonLd}
+  home
 >
-  <Hero lang={lang} />
-  <ProjectsSection lang={lang} />
-  <EducationSection lang={lang} />
-  <StackSection lang={lang} />
-  <ContactSection lang={lang} />
+  <Stage lang={lang} projects={projects} />
+  <div class="relato">
+    <IntroChapter lang={lang} firstProject={projects[0].id} />
+    <ProjectsChapter lang={lang} projects={projects} />
+    <StackChapter lang={lang} />
+    <ControlChapter lang={lang} />
+    <AboutChapter lang={lang} />
+    <ContactChapter lang={lang} />
+  </div>
 </BaseLayout>

@@ -13,9 +13,11 @@ import { useTranslations } from "@/shared/i18n/ui";
 type Props = SeoProps & {
   /** Hide header navigation extras (used by the printable CV). */
   bodyClass?: string;
+  /** Home tour: floating header with the map controls. */
+  home?: boolean;
 };
 
-const { bodyClass, ...seo } = Astro.props;
+const { bodyClass, home = false, ...seo } = Astro.props;
 const t = useTranslations(seo.lang);
 const translated = seo.alternates[otherLang(seo.lang)];
 const hasTranslation = translated !== seo.alternates[seo.lang];
@@ -49,11 +51,11 @@ const hasTranslation = translated !== seo.alternates[seo.lang];
     <meta name="format-detection" content="telephone=no" />
     <slot name="head" />
   </head>
-  <body class={bodyClass}>
+  <body class:list={[bodyClass, { "es-inicio": home }]}>
     <a class="skip-link" href="#main">
       {t("skip")}
     </a>
-    <SiteHeader lang={seo.lang} alternates={seo.alternates} />
+    <SiteHeader lang={seo.lang} alternates={seo.alternates} home={home} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
