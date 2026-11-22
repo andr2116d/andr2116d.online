@@ -133,7 +133,7 @@
     const r = t.getBoundingClientRect();
     if (esMovil()) { const alto = Math.max(0.3, Math.min(0.62, (vh - r.height - 24) / vh)); return { x: 0, y: 0.06, w: 1, h: alto - 0.06 }; }
     const x = Math.min(0.6, (r.right + 20) / vw);
-    return { x, y: 0.07, w: 1 - x - 70 / vw, h: 0.9 };
+    return { x, y: 0.08, w: 1 - x - 24 / vw, h: 0.9 };
   }
 
   function encuadre(cam) {
@@ -181,7 +181,7 @@
       const [x, y] = aPantalla(m.svg, v);
       m.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       const tapada = r && (esMovil() ? y > r.top - 6 : x < r.right + 24 && y > r.top - 40 && y < r.bottom + 40);
-      m.el.classList.toggle("marca--fuera", tapada || x < 12 || x > W - (esMovil() || explorando ? 12 : 90) || y < 40 || y > H - 8);
+      m.el.classList.toggle("marca--fuera", tapada || x < 12 || x > W - 12 || y < 40 || y > H - 8);
     });
   }
 
@@ -229,7 +229,9 @@
     const vistas = c.pasos.some((p) => p.html) ? `<div class="vistas">${c.pasos.map((p, k) => `<div class="vista" id="${c.id === "proyectos" ? "p-" : ""}${p.id}" data-paso="${k}"${k ? " hidden" : ""}>${p.html}</div>`).join("")}</div>` : "";
     return `
     <section class="capitulo capitulo--${c.id}${varios ? " capitulo--pasos" : ""}" id="${c.id}" data-c="${i}" aria-labelledby="${c.id}-t" style="--pasos:${c.pasos.length}">
-      <div class="capitulo__fijo"><article class="tarjeta${c.ancho ? " tarjeta--ancha" : ""}${c.tabla ? " tarjeta--tabla" : ""}">${c.cabeza.replace(/<(h1|h2)([^>]*)>/, `<$1$2 id="${c.id}-t">`)}${tabs}${vistas}</article></div>
+      <div class="capitulo__fijo"><article class="tarjeta${c.ancho ? " tarjeta--ancha" : ""}${c.tabla ? " tarjeta--tabla" : ""}">${c.cabeza.replace(/<(h1|h2)([^>]*)>/, `<$1$2 id="${c.id}-t">`)}${tabs}${vistas}${varios ? `
+        <div class="pasos-nav"><button type="button" class="pasos-nav__b" data-mover="-1" aria-label="Paso anterior">Anterior</button><span class="pasos-nav__n" aria-live="polite">1 de ${c.pasos.length}</span><button type="button" class="pasos-nav__b" data-mover="1" aria-label="Paso siguiente">Siguiente</button></div>` : ""}</article>${i === 0 ? `
+        <a class="bajar" href="#${CAPITULOS[1].id}" data-ir="${CAPITULOS[1].id}:${CAPITULOS[1].pasos[0].id}">Baja para recorrer la ciudad</a>` : ""}</div>
       <div class="capitulo__pasos" aria-hidden="true">${c.pasos.map((p, k) => `<div class="paso" data-c="${i}" data-p="${k}"></div>`).join("")}</div>
     </section>`;
   }).join("");
@@ -237,7 +239,22 @@
   ELEMENTOS.iniciar(document.getElementById("stack"));
 
   const indice = document.getElementById("indice");
-  indice.innerHTML = `<ol>${CAPITULOS.map((c) => `<li><a href="#${c.id}" data-c="${c.id}"><span>${c.titulo}</span></a></li>`).join("")}</ol>`;
+  indice.innerHTML = `<ol>${CAPITULOS.slice(1).map((c) => `<li><a href="#${c.id}" data-c="${c.id}">${c.titulo}</a></li>`).join("")}</ol>`;
+  indice.addEventListener("click", (e) => { const a = e.target.closest("a[data-c]"); if (a) { e.preventDefault(); if (explorando) salirExplorar(); ir([a.dataset.c]); } });
+
+  /* Progreso de lectura */
+  const progreso = document.getElementById("progreso");
+  let pidiendo = false;
+  addEventListener("scroll", () => {
+    if (pidiendo) return;
+    pidiendo = true;
+    requestAnimationFrame(() => {
+      pidiendo = false;
+      const total = document.documentElement.scrollHeight - innerHeight;
+      progreso.style.transform = `scaleX(${total > 0 ? (scrollY / total).toFixed(4) : 0})`;
+      raiz.classList.toggle("bajado", scrollY > 40);
+    });
+  }, { passive: true });
 
   let actual = { c: 0, p: 0 };
   const pasoActual = () => CAPITULOS[actual.c].pasos[actual.p];
@@ -255,7 +272,26 @@
     const sec = secciones[actual.c];
     sec.querySelectorAll(".vista").forEach((v) => (v.hidden = +v.dataset.paso !== actual.p));
     sec.querySelectorAll(".pestanas button").forEach((b, k) => b.setAttribute("aria-selected", String(k === actual.p)));
+    const n = sec.querySelector(".pasos-nav__n");
+    if (n) {
+      n.textContent = `${actual.p + 1} de ${cap.pasos.length}`;
+      sec.querySelector('[data-mover="-1"]').disabled = actual.p === 0;
+      sec.querySelector('[data-mover="1"]').disabled = actual.p === cap.pasos.length - 1;
+    }
+    if (cap.tabla) sec.classList.add("visto");
   }
+
+  /* Pasar de paso con los botones o con las flechas del teclado */
+  function mover(d) {
+    const cap = CAPITULOS[actual.c], p = actual.p + d;
+    if (cap.pasos.length > 1 && p >= 0 && p < cap.pasos.length) ir([cap.id, cap.pasos[p].id]);
+  }
+  relato.addEventListener("click", (e) => { const b = e.target.closest("[data-mover]"); if (b) mover(+b.dataset.mover); });
+  addEventListener("keydown", (e) => {
+    if (explorando || e.altKey || e.metaKey || e.ctrlKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === "ArrowRight") { mover(1); e.preventDefault(); }
+    if (e.key === "ArrowLeft") { mover(-1); e.preventDefault(); }
+  });
 
   function activar(c, p) {
     if (c === actual.c && p === actual.p && lienzo && lienzo.getAttribute("viewBox")) return;
