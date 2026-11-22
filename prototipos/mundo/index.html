@@ -42,20 +42,22 @@
   <main class="relato" id="relato"></main>
 
   <div class="explora" id="explora" hidden>
-    <p class="explora__ayuda">Arrastra para moverte y usa la rueda para acercarte. Toca una marca para abrir su ficha.</p>
-    <div class="explora__lugares">
-      <button type="button" data-lugar="d-ciudad">Ciudadelas</button>
-      <button type="button" data-lugar="d-mina">Mina</button>
-      <button type="button" data-lugar="d-planta">Planta</button>
-      <button type="button" data-lugar="d-sala">Sala de control</button>
-      <button type="button" data-lugar="d-quimica">Reactores</button>
-      <button type="button" data-lugar="d-sistemas">Servidores</button>
-    </div>
-    <div class="explora__zoom">
-      <button type="button" data-zoom="1" aria-label="Acercar">+</button>
-      <button type="button" data-zoom="-1" aria-label="Alejar">−</button>
+    <div class="explora__barra" role="toolbar" aria-label="Controles del mapa">
+      <button type="button" class="explora__b" data-zoom="-1" aria-label="Alejar">−</button>
+      <button type="button" class="explora__b" data-zoom="1" aria-label="Acercar">+</button>
+      <button type="button" class="explora__b explora__b--texto" id="ver-todo">Ver todo</button>
+      <div class="explora__lugares" aria-label="Ir a un lugar">
+        <button type="button" data-lugar="d-ciudad">Ciudadelas</button>
+        <button type="button" data-lugar="d-mina">Mina</button>
+        <button type="button" data-lugar="d-planta">Planta</button>
+        <button type="button" data-lugar="d-sala">Sala de control</button>
+        <button type="button" data-lugar="d-quimica">Reactores</button>
+        <button type="button" data-lugar="d-sistemas">Servidores</button>
+      </div>
       <button type="button" id="volver" class="chip">Volver al recorrido</button>
     </div>
+    <p class="explora__ayuda" id="explora-ayuda">Arrastra para moverte, usa la rueda o pellizca para acercarte y haz doble clic para ampliar. También puedes usar las flechas, + y −.</p>
+    <div class="minimapa" id="minimapa" aria-label="Minimapa: toca para ir a ese punto"><canvas></canvas><span class="minimapa__vista"></span></div>
   </div>
 
   <aside class="ficha" id="ficha" hidden aria-label="Ficha del lugar">
