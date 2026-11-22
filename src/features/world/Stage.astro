@@ -1,0 +1,132 @@
+---
+/**
+ * The map behind the home tour, its markers and the exploration controls.
+ * The map itself is painted by ./runtime/main.ts; without JavaScript a still image
+ * of the same map is shown instead.
+ */
+import manifest from "./world.manifest.json";
+import { placeCopy, worldCopy } from "./world.content";
+import { SECTION_IDS, type Lang } from "@/shared/i18n/config";
+import type { Project } from "@/features/projects/lib/projects";
+import Icon from "@/shared/ui/Icon.astro";
+
+interface Props {
+  lang: Lang;
+  projects: Project[];
+}
+
+const { lang, projects } = Astro.props;
+const copy = worldCopy[lang].explore;
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+const ids = {
+  projects: SECTION_IDS.projects[lang],
+  stack: SECTION_IDS.stack[lang],
+  control: SECTION_IDS.controlRoom[lang],
+  about: SECTION_IDS.education[lang],
+};
+const citadel = lang === "es" ? "Ciudadela" : "Citadel";
+
+type Place = { id: string; group: string; ver: string; cap: string; name: string; ir: string; side?: string; minor?: boolean };
+const places: Place[] = [
+  ...projects.map((p, k) => ({
+    id: p.id,
+    group: "proyecto",
+    ver: "proyecto explora",
+    cap: `${citadel} ${ROMAN[k]}`,
+    name: p.data.world.short ?? p.data.name,
+    ir: `${ids.projects}:${p.id}`,
+  })),
+  { id: "obra", group: "proyecto", ver: "proyecto explora", ir: `${ids.projects}:obra`, ...placeCopy.obra[lang] },
+  { id: "d-ciudad", group: "distrito", ver: "distrito", ir: `${ids.projects}:${projects[0].id}`, ...placeCopy["d-ciudad"][lang] },
+  { id: "d-planta", group: "distrito", ver: "distrito", side: "izq", ir: `${ids.stack}:stack`, ...placeCopy["d-planta"][lang] },
+  { id: "d-sala", group: "distrito", ver: "distrito sala explora", side: "der", minor: true, ir: `${ids.control}:sala`, ...placeCopy["d-sala"][lang] },
+  { id: "d-quimica", group: "distrito", ver: "distrito quien explora", side: "der", ir: `${ids.about}:quimica`, ...placeCopy["d-quimica"][lang] },
+  { id: "d-sistemas", group: "distrito", ver: "distrito quien sala explora", minor: true, ir: `${ids.about}:sistemas`, ...placeCopy["d-sistemas"][lang] },
+  { id: "d-nikan", group: "distrito", ver: "quien explora", ir: `${ids.about}:sobre-mi`, ...placeCopy["d-nikan"][lang] },
+  { id: "d-mina", group: "distrito", ver: "distrito", side: "izq", minor: true, ir: `${ids.stack}:stack`, ...placeCopy["d-mina"][lang] },
+];
+const goTo = [
+  ["d-ciudad", lang === "es" ? "Ciudadelas" : "Citadels"],
+  ["d-mina", lang === "es" ? "Mina" : "Mine"],
+  ["d-planta", lang === "es" ? "Planta" : "Plant"],
+  ["d-sala", lang === "es" ? "Sala de control" : "Control room"],
+  ["d-quimica", lang === "es" ? "Reactores" : "Reactors"],
+  ["d-sistemas", lang === "es" ? "Servidores" : "Servers"],
+].map(([id, label]) => ({ label, ir: places.find((p) => p.id === id)?.ir }));
+const still = manifest.recursos;
+const small = String(manifest.anchos[1]);
+---
+
+<div class="escenario" aria-hidden="true">
+  <div class="escenario__mundo" id="mundo"></div>
+  <noscript>
+    <picture>
+      <source
+        media="(prefers-color-scheme: dark)"
+        srcset={(still.dark.bits as Record<string, string>)[small]}
+      />
+      <img
+        class="escenario__quieto"
+        src={(still.light.bits as Record<string, string>)[small]}
+        alt=""
+        width={small}
+        height={Math.round((Number(small) * manifest.rb[3]) / manifest.rb[2])}
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+  </noscript>
+</div>
+
+<div class="marcas" id="marcas" data-ver="distrito" role="group" aria-label={copy.places}>
+  {
+    places.map((p) => (
+      <button
+        type="button"
+        class:list={["marca", `marca--${p.group}`, { "marca--menor": p.minor }]}
+        data-place={p.id}
+        data-ver={p.ver}
+        data-lado={p.side}
+        data-ir={p.ir}
+        tabindex="-1"
+      >
+        <span class="marca__caja">
+          <span class="marca__cap">{p.cap}</span>
+          <span class="marca__nom">{p.name}</span>
+        </span>
+      </button>
+    ))
+  }
+</div>
+
+<div class="progreso" id="progreso" aria-hidden="true"></div>
+
+<div class="explora" id="explora" hidden>
+  <div class="explora__barra" role="toolbar" aria-label={copy.toolbar}>
+    <button type="button" class="explora__b" data-zoom="-1" aria-label={copy.zoomOut}>−</button>
+    <button type="button" class="explora__b" data-zoom="1" aria-label={copy.zoomIn}>+</button>
+    <button type="button" class="explora__b explora__b--texto" id="ver-todo">{copy.all}</button>
+    <div class="explora__lugares" role="group" aria-label={copy.goTo}>
+      {goTo.map((g) => <button type="button" data-lugar={g.ir}>{g.label}</button>)}
+    </div>
+    <button type="button" class="explora__volver" id="volver">{copy.back}</button>
+  </div>
+  <p class="explora__ayuda" id="explora-ayuda">{copy.help}</p>
+  <div class="minimapa" id="minimapa" role="img" aria-label={copy.minimap}>
+    <canvas></canvas>
+    <span class="minimapa__vista"></span>
+  </div>
+</div>
+
+<aside class="ficha" id="ficha" hidden aria-label={copy.places}>
+  <button class="ficha__cerrar" type="button">
+    <span class="visually-hidden">{copy.close}</span>
+    <Icon name="close" size="1.25rem" />
+  </button>
+  <div class="ficha__cuerpo"></div>
+  <button class="boton boton--claro" type="button" data-recorrido>{copy.inTour}</button>
+</aside>
+
+<script>
+  import "./runtime/main.ts";
+</script>
