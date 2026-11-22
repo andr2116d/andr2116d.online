@@ -135,6 +135,8 @@ export class Tour {
       a.addEventListener("click", (e) => {
         e.preventDefault();
         document.dispatchEvent(new CustomEvent("mundo:salir"));
+        // keeps the address shareable without jumping past the pinned card
+        history.replaceState(null, "", a.hash);
         this.go(a.hash.slice(1));
       });
     }
