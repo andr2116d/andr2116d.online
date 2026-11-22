@@ -57,7 +57,6 @@ button { font: inherit; color: inherit; }
 .escenario { position: fixed; inset: 0; z-index: 0; }
 .escenario__mundo { position: absolute; inset: 0; touch-action: none; }
 .escenario::before, .escenario::after { background: radial-gradient(ellipse 120% 90% at 55% 45%, transparent 60%, var(--vineta)); }
-.explorando .escenario__mundo { cursor: grab; }
 
 /* ---------- Marcas ancladas al mapa ---------- */
 .marcas { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
@@ -282,14 +281,23 @@ blockquote { padding-left: 14px; border-left: 3px solid var(--oro); font-family:
   .tabla__detalle .el--grande .el__sim { font-size: 2.4rem; }
 }
 
-/* ---------- Explorar ---------- */
-.explora { position: fixed; left: var(--margen); bottom: 20px; z-index: 20; display: grid; gap: 10px; width: min(520px, calc(100% - 32px)); padding: 14px 16px; border-radius: 12px; background: var(--papel); box-shadow: var(--sombra); font-size: 0.92rem; }
-.explora__lugares { display: flex; flex-wrap: wrap; gap: 6px; }
-.explora__lugares button { padding: 5px 11px; border: 1px solid var(--linea); border-radius: 999px; background: var(--papel-2); font-size: 0.85rem; font-weight: 700; cursor: pointer; }
-.explora__lugares button:hover { background: var(--tinta); color: var(--papel); }
-.explora__zoom { display: flex; gap: 8px; }
-.explora__zoom button[data-zoom] { width: 38px; height: 36px; border: 1px solid var(--linea); border-radius: 8px; background: var(--papel-2); font-size: 20px; cursor: pointer; }
-.explora .chip { margin-left: auto; }
+/* ---------- Explorar: barra de controles, ayuda y minimapa ---------- */
+.explorando .escenario__mundo { cursor: grab; }
+.explorando .escenario__mundo.arrastrando { cursor: grabbing; }
+.explora { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+.explora > * { pointer-events: auto; }
+.explora__barra { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 32px); margin: 0 auto; padding: 6px; border-radius: 999px; background: var(--papel); box-shadow: var(--sombra); }
+.explora__b { flex: none; display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 10px; border: 1px solid var(--linea); border-radius: 999px; background: var(--papel-2); font-size: 1.15rem; font-weight: 700; cursor: pointer; transition: background-color 160ms, color 160ms; }
+.explora__b--texto { font-size: 0.85rem; }
+.explora__b:hover, .explora__lugares button:hover { background: var(--tinta); color: var(--papel); }
+.explora__lugares { display: flex; gap: 4px; min-width: 0; padding: 0 4px; margin: 0 2px; border-left: 1px solid var(--linea); border-right: 1px solid var(--linea); overflow-x: auto; scrollbar-width: none; }
+.explora__lugares button { flex: none; padding: 7px 11px; border: 0; border-radius: 999px; background: none; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: background-color 160ms, color 160ms; }
+.explora .chip { flex: none; }
+.explora__ayuda { position: absolute; left: 50%; bottom: 74px; width: max-content; max-width: calc(100% - 32px); padding: 8px 14px; border-radius: 10px; background: var(--tinta); color: var(--papel); font-size: 0.88rem; text-align: center; transform: translateX(-50%); transition: opacity 400ms, transform 400ms var(--curva); }
+.explora__ayuda.oculta { opacity: 0; transform: translate(-50%, 8px); pointer-events: none; }
+.minimapa { position: absolute; left: var(--margen); bottom: 18px; width: 220px; padding: 5px; border-radius: 10px; background: var(--papel); box-shadow: var(--sombra); cursor: crosshair; touch-action: none; }
+.minimapa canvas { display: block; width: 100%; border-radius: 6px; }
+.minimapa__vista { position: absolute; margin: 5px; border: 2px solid var(--acento); border-radius: 3px; background: color-mix(in srgb, var(--acento) 12%, transparent); pointer-events: none; }
 
 .ficha { position: fixed; right: var(--margen); top: 70px; max-height: calc(100vh - 90px); z-index: 25; display: flex; flex-direction: column; gap: 12px; width: min(430px, calc(100% - 32px)); padding: 24px 24px 20px; overflow-y: auto; border-radius: 14px; background: var(--papel); box-shadow: var(--sombra); animation: entra 400ms var(--curva) both; }
 .ficha__cuerpo > * + * { margin-top: 12px; }
@@ -328,8 +336,10 @@ blockquote { padding-left: 14px; border-left: 3px solid var(--oro); font-family:
   .tabla__rejilla .el__logo, .tabla__rejilla .el__nom { display: none; }
   .tabla__rejilla .el__z { font-size: 0.55rem; }
   .tabla__rejilla .el__sim { font-size: 1.05rem; justify-self: center; }
-  .explora { left: 10px; right: 10px; width: auto; bottom: 10px; }
-  .explora__ayuda { display: none; }
+  .explora__barra { left: 10px; right: 10px; bottom: 10px; width: auto; max-width: none; }
+  .explora__b--texto { display: none; }
+  .explora__ayuda { bottom: 64px; font-size: 0.82rem; }
+  .minimapa { left: auto; right: 10px; bottom: auto; top: 58px; width: 130px; }
   .ficha { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-height: 58vh; }
 }
 
