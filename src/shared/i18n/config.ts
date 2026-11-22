@@ -24,7 +24,9 @@ export function otherLang(lang: Lang): Lang {
 
 /** Section anchors are translated so that shared links read naturally. */
 export const SECTION_IDS = {
+  home: { es: "inicio", en: "home" },
   projects: { es: "proyectos", en: "projects" },
+  controlRoom: { es: "sala-de-control", en: "control-room" },
   education: { es: "formacion", en: "education" },
   stack: { es: "stack", en: "stack" },
   contact: { es: "contacto", en: "contact" },
