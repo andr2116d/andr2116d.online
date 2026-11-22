@@ -27,21 +27,16 @@ var Distritos = (function () {
       `.mill .hb{fill:${c.rojo[1]};stroke:rgba(40,25,10,.4);stroke-width:.8}.mill .hc{fill:${c.rojo[0]};stroke:rgba(40,25,10,.4);stroke-width:.8}`,
       `.tunel{fill:${c.tunel}}.boca{fill:none;stroke:${c.roca[2]};stroke-width:5}`,
       `.riel{fill:none;stroke:${c.riel};stroke-width:1.6}.durmiente{stroke:${c.riel};stroke-width:2.2}`,
-      `.faja{fill:${c.riel}}.mineral{fill:none;stroke:${c.roca[1]};stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1.5 7;animation:mineral 1.1s linear infinite}`,
-      `@keyframes mineral{to{stroke-dashoffset:-8.5}}`,
+      `.faja{fill:${c.riel}}.mineral{fill:none;stroke:${c.roca[1]};stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1.5 7}`,
       `.tubo{fill:none;stroke:${c.pulpa};stroke-width:3;stroke-linejoin:round}`,
       `.steel3{fill:${c.roca[0]};stroke:rgba(40,25,10,.45);stroke-width:.7}`,
-      `.pulpaflujo{fill:none;stroke:${c.espuma};stroke-width:1.2;stroke-dasharray:2 9;animation:mineral 1.4s linear infinite}`,
-      `.burbuja{fill:${c.espuma};stroke:rgba(40,25,10,.35);stroke-width:.5;animation:burbuja 2.2s ease-in infinite}`,
-      `@keyframes burbuja{0%{transform:translateY(2px);opacity:0}30%{opacity:1}100%{transform:translateY(-7px);opacity:0}}`,
+      `.pulpaflujo{fill:none;stroke:${c.espuma};stroke-width:1.2;stroke-dasharray:2 9}`,
+      `.burbuja{fill:${c.espuma};stroke:rgba(40,25,10,.35);stroke-width:.5}`,
       `.agua{fill:${c.agua}}.relave{fill:${c.relave}}.rastra{stroke:${c.riel};stroke-width:1.4}`,
-      `.senal{fill:none;stroke:${c.cable};stroke-width:1.4;stroke-dasharray:5 4;animation:senal 1.4s linear infinite}`,
-      `@keyframes senal{to{stroke-dashoffset:-18}}`,
+      `.senal{fill:none;stroke:${c.cable};stroke-width:1.4;stroke-dasharray:5 4}`,
       `.ventana{fill:${c.luz};opacity:${tema === "dark" ? 1 : 0.55}}`,
       `.curva{fill:none;stroke:${tema === "dark" ? "rgba(0,0,0,.35)" : "rgba(70,45,25,.28)"};stroke-width:.8;stroke-linecap:round}`,
       `.pila{fill:${c.roca[1]};stroke:rgba(40,25,10,.3);stroke-width:.6}.pila2{fill:#3E6E5C}`,
-      `.vibra{animation:vibra .16s linear infinite alternate}@keyframes vibra{to{transform:translate(.6px,-.5px)}}`,
-      `@media (prefers-reduced-motion:reduce){.mineral,.pulpaflujo,.burbuja,.senal,.vibra{animation:none}}`,
     ].join("");
   }
 
@@ -110,11 +105,9 @@ var Distritos = (function () {
       let rieles = `<path class="riel" d="${camino(ruta.map(([x, y, z]) => [x, y - 0.12, z]))}"/><path class="riel" d="${camino(ruta.map(([x, y, z]) => [x, y + 0.12, z]))}"/>`;
       for (let y = 6.8; y < 10.4; y += 0.35) rieles += `<path class="durmiente" d="${camino([[53.25, y, 0.01], [53.55, y, 0.01]])}"/>`;
       for (let x = 53.2; x > 51.1; x -= 0.35) rieles += `<path class="durmiente" d="${camino([[x, 10.25, 0.01], [x, 10.55, 0.01]])}"/>`;
-      // carro minero que va y viene
-      const carro = box(-0.25, -0.18, 0.05, 0.5, 0.36, 0.3, "eqY", { brick: false, shadow: false });
-      const [c0x, c0y] = pt(0, 0, 0);
-      const mov = ruta.map((q) => pt(...q)).map(([x, y]) => `${(x - c0x).toFixed(1)},${(y - c0y).toFixed(1)}`).join(" L");
-      rieles += `<g>${carro}<animateMotion dur="9s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;.42;.5;.92;1" calcMode="linear" path="M${mov}"/></g>`;
+      // carro minero cargado, saliendo de la bocamina
+      const [c0x, c0y] = pt(0, 0, 0), [c1x, c1y] = pt(53.4, 7.6, 0.02);
+      rieles += `<g transform="translate(${(c1x - c0x).toFixed(1)} ${(c1y - c0y).toFixed(1)})">${box(-0.25, -0.18, 0.05, 0.5, 0.36, 0.3, "eqY", { brick: false, shadow: false })}</g>`;
       poner(60, rieles, "mina");
 
       /* ---------- Planta, del mineral grueso al concentrado ---------- */
@@ -137,7 +130,7 @@ var Distritos = (function () {
       poner(47.4 + Y, fj(48.2, 0.55, 46.5, 2.0), "chancado");
       // zaranda vibratoria
       let zar = [[45.5, Y - 0.35], [46.5, Y - 0.35], [45.5, Y + 0.35], [46.5, Y + 0.35]].map(([x, y]) => ln([x, y, 0], [x, y, 1.7], "upole")).join("");
-      zar += `<g class="vibra">${poly([[45.4, Y - 0.4, 1.75], [46.6, Y - 0.4, 2.05], [46.6, Y + 0.4, 2.05], [45.4, Y + 0.4, 1.75]], "steel3")}${box(45.4, Y + 0.38, 1.6, 1.2, 0.06, 0.32, "eqV", { brick: false, shadow: false })}</g>`;
+      zar += `<g>${poly([[45.4, Y - 0.4, 1.75], [46.6, Y - 0.4, 2.05], [46.6, Y + 0.4, 2.05], [45.4, Y + 0.4, 1.75]], "steel3")}${box(45.4, Y + 0.38, 1.6, 1.2, 0.06, 0.32, "eqV", { brick: false, shadow: false })}</g>`;
       poner(46 + Y, zar, "cribado");
       // tolva de finos
       poner(44.7 + Y, cyl(44.7, Y, 0, 0.5, 2.3, "steel", "url(#gMetal)"), "cribado");
@@ -161,7 +154,7 @@ var Distritos = (function () {
         const x = 38.4 - i * 0.78;
         celdas += box(x, YC - 0.4, 0, 0.7, 0.8, 0.85, "celda", { brick: false });
         celdas += ln([x + 0.35, YC, 0.85], [x + 0.35, YC, 1.25], "upole") + box(x + 0.25, YC - 0.1, 1.2, 0.2, 0.2, 0.16, "eqB", { brick: false, shadow: false });
-        for (let k = 0; k < 4; k++) { const [a, b] = pt(x + 0.15 + (k % 2) * 0.4, YC - 0.2 + Math.floor(k / 2) * 0.4, 0.86); celdas += `<circle class="burbuja" cx="${a}" cy="${b}" r="${1.4 + (k % 3) * 0.5}" style="animation-delay:${(-(i * 4 + k) * 0.37).toFixed(2)}s"/>`; }
+        for (let k = 0; k < 4; k++) { const [a, b] = pt(x + 0.15 + (k % 2) * 0.4, YC - 0.2 + Math.floor(k / 2) * 0.4, 0.86); celdas += `<circle class="burbuja" cx="${a}" cy="${b}" r="${1.4 + (k % 3) * 0.5}" />`; }
       }
       // reactivos: xantato y espumante
       celdas += cyl(38.9, 11.55, 0, 0.22, 0.75, "eqY", "#D9AE4C") + cyl(38.3, 11.55, 0, 0.22, 0.75, "eqV", "#5E9C8B");
@@ -170,7 +163,7 @@ var Distritos = (function () {
       let esp = cyl(35.2, 13.0, 0, 1.05, 0.55, "conc", "url(#gStone)");
       { const [a, b] = pt(35.2, 13.0, 0.55), rx = 1.05 * K.U * 1.414 * 0.92;
         esp += `<ellipse class="agua" cx="${a}" cy="${b}" rx="${rx.toFixed(1)}" ry="${(rx / 2).toFixed(1)}"/>`;
-        esp += `<g transform="translate(${a} ${b}) scale(1 .5)"><g><path class="rastra" d="M${-rx} 0H${rx}M0 ${-rx}V${rx}"/><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="14s" repeatCount="indefinite"/></g></g>`;
+        esp += `<g transform="translate(${a} ${b}) scale(1 .5) rotate(20)"><path class="rastra" d="M${-rx} 0H${rx}M0 ${-rx}V${rx}"/></g>`;
         esp += `<path class="rastra" d="M${a - rx} ${b}H${a + rx}" style="stroke-width:2.4"/>`; }
       esp += `<path class="tubo" d="${camino([[36.1, YC, 0.4], [35.9, 13.0, 0.6]])}"/>`;
       poner(35.2 + 13.0, esp, "espesado");
