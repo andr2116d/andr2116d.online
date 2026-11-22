@@ -60,16 +60,24 @@ const links = [
       >
         {LOCALES[other].label}
       </a>
-      {
-        home && (
-          <button class="explore-button" type="button" data-explorar aria-pressed="false">
-            <span class="explore-button__largo">{t("nav.explore")}</span>
-            <span class="explore-button__corto">{t("nav.exploreShort")}</span>
-          </button>
-        )
-      }
+      {home && (
+        <button
+          class="explore-button"
+          type="button"
+          data-explorar
+          aria-pressed="false"
+        >
+          <span class="explore-button__largo">{t("nav.explore")}</span>
+          <span class="explore-button__corto">{t("nav.exploreShort")}</span>
+        </button>
+      )}
       <ThemeToggle lang={lang} />
-      <a class="cv-link" href={cvPdf[lang]} download aria-label={t("nav.cvDownload")}>
+      <a
+        class="cv-link"
+        href={cvPdf[lang]}
+        download
+        aria-label={t("nav.cvDownload")}
+      >
         {t("nav.cv")}
         <Icon name="arrow-down" />
       </a>
