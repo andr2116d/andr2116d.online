@@ -2,6 +2,7 @@
 import BrandMark from "@/shared/ui/BrandMark.astro";
 import Icon from "@/shared/ui/Icon.astro";
 import ThemeToggle from "@/features/theme/ThemeToggle.astro";
+import { cvPdf } from "@/features/cv/cv.content";
 import { useTranslations } from "@/shared/i18n/ui";
 import {
   LOCALES,
@@ -14,21 +15,24 @@ import {
 interface Props {
   lang: Lang;
   alternates: Alternates;
+  /** Home tour: floating header with the explore button. */
+  home?: boolean;
 }
 
-const { lang, alternates } = Astro.props;
+const { lang, alternates, home = false } = Astro.props;
 const t = useTranslations(lang);
 const other = otherLang(lang);
 
 const links = [
   { href: paths.section(lang, "projects"), label: t("nav.projects") },
-  { href: paths.section(lang, "education"), label: t("nav.education") },
   { href: paths.section(lang, "stack"), label: t("nav.stack") },
+  { href: paths.section(lang, "controlRoom"), label: t("nav.controlRoom") },
+  { href: paths.section(lang, "education"), label: t("nav.education") },
   { href: paths.section(lang, "contact"), label: t("nav.contact") },
 ];
 ---
 
-<header class="site-header">
+<header class:list={["site-header", { "site-header--flotante": home }]}>
   <div class="site-header__inner container">
     <a class="brand" href={paths.home(lang)} aria-label={t("brand.label")}>
       <BrandMark class="brand__mark" id="mark-header" />
@@ -56,10 +60,18 @@ const links = [
       >
         {LOCALES[other].label}
       </a>
+      {
+        home && (
+          <button class="explore-button" type="button" data-explorar aria-pressed="false">
+            <span class="explore-button__largo">{t("nav.explore")}</span>
+            <span class="explore-button__corto">{t("nav.exploreShort")}</span>
+          </button>
+        )
+      }
       <ThemeToggle lang={lang} />
-      <a class="cv-link" href={paths.cv(lang)}>
+      <a class="cv-link" href={cvPdf[lang]} download aria-label={t("nav.cvDownload")}>
         {t("nav.cv")}
-        <Icon name="arrow-up-right" />
+        <Icon name="arrow-down" />
       </a>
       <button
         class="menu-button"
@@ -103,11 +115,11 @@ const links = [
         </li>
       ))}
       <li>
-        <a href={paths.cv(lang)}>
+        <a href={cvPdf[lang]} download>
           <span class="menu-panel__index mono" aria-hidden="true">
-            05
+            06
           </span>
-          {t("nav.cv")}
+          {t("nav.cvDownload")}
         </a>
       </li>
     </ul>
@@ -303,6 +315,129 @@ const links = [
 
     .menu-button {
       display: inline-grid;
+    }
+  }
+
+  .nav-desktop a[aria-current] {
+    color: var(--bg);
+    background: var(--text);
+  }
+
+  .explore-button {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) ease,
+      color var(--dur-fast) ease;
+  }
+
+  .explore-button:hover,
+  .explore-button[aria-pressed="true"] {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  :global(html:not([data-js])) .explore-button {
+    display: none;
+  }
+
+  /*
+   * Home: the header floats over the map. Only its pieces catch the pointer, so the
+   * map stays draggable between them.
+   */
+  .site-header--flotante {
+    position: fixed;
+    inset: 0 0 auto;
+    background: none;
+    border-bottom: 0;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    pointer-events: none;
+  }
+
+  .site-header--flotante .site-header__inner {
+    width: auto;
+    padding: 0.6rem var(--gutter);
+  }
+
+  .site-header--flotante .brand,
+  .site-header--flotante .nav-desktop ul,
+  .site-header--flotante .site-header__actions > * {
+    pointer-events: auto;
+  }
+
+  .site-header--flotante .brand,
+  .site-header--flotante .nav-desktop ul,
+  .site-header--flotante .lang-link {
+    padding: 0.2rem 0.75rem 0.2rem 0.3rem;
+    border-radius: 999px;
+    background: var(--header-bg);
+    box-shadow: 0 6px 18px -12px rgb(40 20 0 / 0.5);
+  }
+
+  .site-header--flotante .nav-desktop ul {
+    padding: 0.25rem;
+  }
+
+  .site-header--flotante .lang-link {
+    padding-inline: 0.9rem;
+  }
+
+  .site-header--flotante :global(.theme-toggle),
+  .site-header--flotante .menu-button {
+    background: var(--header-bg);
+  }
+
+  .site-header--flotante .brand {
+    margin-inline-end: 0.5rem;
+  }
+
+  .site-header--flotante .nav-desktop {
+    margin-inline-end: auto;
+  }
+
+  @media (max-width: 75rem) {
+    .site-header--flotante .nav-desktop a {
+      padding-inline: 0.6rem;
+      font-size: 0.875rem;
+    }
+  }
+
+  .explore-button__corto {
+    display: none;
+  }
+
+  @media (max-width: 40rem) {
+    .explore-button {
+      padding-inline: 0.8rem;
+    }
+
+    .explore-button__largo {
+      display: none;
+    }
+
+    .explore-button__corto {
+      display: inline;
+    }
+
+    .site-header--flotante .brand__word {
+      display: none;
+    }
+
+    .site-header--flotante .brand {
+      padding: 0.25rem;
+    }
+
+    .site-header--flotante .site-header__actions {
+      gap: 0.35rem;
     }
   }
 
