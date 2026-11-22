@@ -77,17 +77,13 @@ button { font: inherit; color: inherit; }
 .marca__caja::after { content: ""; position: absolute; left: var(--sx); top: 100%; width: 1.5px; height: 10px; background: var(--tinta); transform: translateX(-50%); }
 .marca__cap { font-size: 0.72rem; font-weight: 700; color: var(--tinta-2); }
 .marca__nom { font-size: 0.9rem; font-weight: 800; line-height: 1.2; }
-.marca__iconos { display: flex; gap: 6px; margin-top: 4px; }
-.marca__iconos { display: grid; grid-template-columns: repeat(6, 18px); }
-.marca__iconos .logo { width: 18px; height: 18px; }
-.marca.activa .marca__iconos .logo { filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.5)); }
 .marca:hover .marca__caja, .marca:focus-visible .marca__caja { transform: translateX(var(--dx)) translateY(-3px); }
 .marca.activa .marca__caja { background: var(--tinta); color: var(--papel); }
 .marca.activa .marca__cap { color: color-mix(in srgb, var(--papel) 75%, transparent); }
 .marca.activa::after { background: var(--acento); box-shadow: 0 0 0 2px var(--papel), 0 0 0 7px color-mix(in srgb, var(--acento) 30%, transparent); }
 .marca--distrito .marca__caja { padding: 7px 12px 8px; }
 /* Al explorar hay muchas marcas a la vez: solo el nombre, y el resto al pasar o al elegirla */
-.marcas[data-ver="explora"] .marca:not(.activa):not(:hover):not(:focus-visible) :is(.marca__cap, .marca__iconos) { display: none; }
+.marcas[data-ver="explora"] .marca:not(.activa):not(:hover):not(:focus-visible) .marca__cap { display: none; }
 .marcas[data-ver="explora"] .marca:hover, .marcas[data-ver="explora"] .marca:focus-visible, .marcas[data-ver="explora"] .marca.activa { z-index: 2; }
 .marcas[data-ver="explora"] .marca__caja { padding: 4px 9px 5px; }
 .marcas[data-ver="explora"] .marca__nom { font-size: 0.82rem; }
@@ -254,8 +250,6 @@ blockquote { padding-left: 14px; border-left: 3px solid var(--oro); font-family:
   .marca__cap { display: none; }
   .marca__nom { font-size: 0.8rem; }
   .marca--distrito .marca__nom { font-size: 0.95rem; }
-  .marca__iconos { display: none; }
-  .marca.activa .marca__iconos { display: flex; }
   .pestanas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .marcas[data-ver="distrito"] .marca--menor { display: none; }
   .explora { left: 10px; right: 10px; width: auto; bottom: 10px; }
