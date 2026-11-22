@@ -1,0 +1,38 @@
+---
+/**
+ * Technology logo in its brand color. Very dark marks (Next.js, Vercel, Echo…) take the
+ * text color instead, so they stay visible on the night theme. Always decorative.
+ */
+import { ICONS } from "./icons";
+
+interface Props {
+  icon: string;
+  class?: string;
+}
+
+const { icon, class: className } = Astro.props;
+const logo = ICONS[icon];
+const dark = (hex: string) => {
+  const n = parseInt(hex, 16);
+  return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) < 60;
+};
+const inner = !logo
+  ? ""
+  : logo.path
+    ? `<path fill="${logo.hex && !dark(logo.hex) ? `#${logo.hex}` : "currentColor"}" d="${logo.path}"/>`
+    : String(logo.svg).replace(/(fill|stroke)="#([0-9a-fA-F]{6})"/g, (m, attr, hex) =>
+        dark(hex) ? `${attr}="currentColor"` : m,
+      );
+---
+
+{
+  logo && (
+    <svg
+      class:list={["logo", className]}
+      viewBox={logo.viewBox ?? "0 0 24 24"}
+      aria-hidden="true"
+      focusable="false"
+      set:html={inner}
+    />
+  )
+}
