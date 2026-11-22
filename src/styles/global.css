@@ -161,6 +161,11 @@ a {
   }
 }
 
+/* The hidden attribute wins over any display set by a component. */
+[hidden] {
+  display: none !important;
+}
+
 /* ---------- Layout primitives ---------- */
 .container {
   width: min(100% - 2 * var(--gutter), var(--max));
