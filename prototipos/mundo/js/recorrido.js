@@ -36,14 +36,14 @@
   /* Lo que se mueve solo vive en una capa aparte y pequeña: así el mapa grande no se repinta */
   const VIVOS = ".vivo, .wave, .steam, .flame, .led, .ripple, .hoist, .cable, .boatg, .bub, .bulb, .pkt, .mist, .gull, .vform, .flow, .cursor, .beacon, .carN, .carS";
   const ESTILO_MAPA = `
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-    .zone, .zona-extra { cursor: pointer; }
-    .zone .hl { opacity: 0; }
-    .zone.activa .hl { opacity: 1; fill-opacity: .2; }
-    .zona-extra.activa { filter: drop-shadow(0 0 2px #F2B54C) drop-shadow(0 0 6px rgba(242,181,76,.65)); }
-    .lab, .lead, .leaddot, .step, .tick, .tickon { display: none; }
-    .luz, .sombras { pointer-events: none; }
-    ${VIVOS} { visibility: hidden; }
+    svg.mapa *, svg.mapa *::before, svg.mapa *::after { animation: none !important; transition: none !important; }
+    svg.mapa :is(.zone, .zona-extra) { cursor: pointer; }
+    svg.mapa .zone .hl { opacity: 0; }
+    svg.mapa .zone.activa .hl { opacity: 1; fill-opacity: .2; }
+    svg.mapa .zona-extra.activa { filter: drop-shadow(0 0 2px #F2B54C) drop-shadow(0 0 6px rgba(242,181,76,.65)); }
+    svg.mapa :is(.lab, .lead, .leaddot, .step, .tick, .tickon) { display: none; }
+    svg.mapa :is(.luz, .sombras) { pointer-events: none; }
+    svg.mapa :is(${VIVOS}) { visibility: hidden; }
   `;
   // zona del mundo que se pinta en el mapa de bits, con margen alrededor del lienzo
   const RB = [-700, -450, ANCHO + 1400, ALTO + 900];
@@ -54,8 +54,8 @@
     let svg = C.build("es", tema, { mundo: true, realista: true, ancho: ANCHO, alto: ALTO, wx: 64, extra: (k) => Distritos.dibujar(k, tema) });
     svg = svg.replace("</style>", Distritos.css(tema) + "</style>");
     const estilos = [...svg.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("");
-    svg = svg.replace("</style>", ESTILO_MAPA + "</style>");
-    sombra.innerHTML = `<style>${ESTILO}</style><canvas></canvas>` + svg.replace("<svg ", '<svg class="mapa" preserveAspectRatio="xMidYMid slice" ') +
+    svg = svg.replace("<svg ", '<svg class="mapa" ').replace("</style>", ESTILO_MAPA + "</style>");
+    sombra.innerHTML = `<style>${ESTILO}</style><canvas></canvas>` + svg.replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ') +
       `<svg class="vida" xmlns="http://www.w3.org/2000/svg" viewBox="${RB.join(" ")}" width="${RB[2]}" height="${RB[3]}" aria-hidden="true"><style>${estilos}${quieto ? "*{animation:none!important}" : ""}</style></svg>`;
     lienzo = sombra.querySelector("svg.mapa");
     vida = sombra.querySelector("svg.vida");
