@@ -12,7 +12,17 @@ export function startPanel(panel: HTMLElement) {
   const lRec = panel.querySelector<HTMLElement>("[data-lectura='rec']");
   const lGrade = panel.querySelector<HTMLElement>("[data-lectura='ley']");
   const auto = panel.querySelector<HTMLButtonElement>("[data-auto]");
-  if (!range || !output || !cursor || !pRec || !pGrade || !lRec || !lGrade || !auto) return;
+  if (
+    !range ||
+    !output ||
+    !cursor ||
+    !pRec ||
+    !pGrade ||
+    !lRec ||
+    !lGrade ||
+    !auto
+  )
+    return;
 
   const paint = (d: number) => {
     const x = chart.x(d).toFixed(1);
@@ -30,12 +40,15 @@ export function startPanel(panel: HTMLElement) {
   let frameId = 0;
   auto.addEventListener("click", () => {
     cancelAnimationFrame(frameId);
-    const from = Number(range.value), t0 = performance.now(), duration = reducedMotion() ? 0 : 1400;
+    const from = Number(range.value),
+      t0 = performance.now(),
+      duration = reducedMotion() ? 0 : 1400;
     const step = (t: number) => {
       const u = duration ? Math.min(1, (t - t0) / duration) : 1;
       const e = 1 - Math.pow(1 - u, 3);
       // the controller overshoots a little and settles, like a real loop
-      const d = from + (best - from) * e + Math.sin(u * Math.PI * 2) * (1 - u) * 4;
+      const d =
+        from + (best - from) * e + Math.sin(u * Math.PI * 2) * (1 - u) * 4;
       range.value = String(u < 1 ? d : best);
       paint(u < 1 ? d : best);
       if (u < 1) frameId = requestAnimationFrame(step);

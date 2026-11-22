@@ -7,13 +7,11 @@
  * Styles arrive as constructed stylesheets, which the site's CSP allows (it blocks inline ones),
  * and the canvas is never a Largest Contentful Paint candidate, so the hero text stays the LCP.
  */
-import manifest from "../world.manifest.json";
+import { manifest, type Theme, type View } from "../manifest";
 
-export type View = [number, number, number, number];
-export type Theme = "light" | "dark";
-type Assets = (typeof manifest.recursos)["light"];
+export type { Theme, View };
 
-const RB = manifest.rb as View;
+const RB = manifest.rb;
 const NS = "http://www.w3.org/2000/svg";
 
 const HOST_CSS = `
@@ -80,15 +78,20 @@ export class Stage {
     if (theme === this.theme) return;
     this.theme = theme;
     const version = ++this.version;
-    const assets = manifest.recursos[theme] as Assets;
-    const bits = assets.bits as Record<string, string>;
-    const widths = Object.keys(bits).map(Number).sort((a, b) => a - b);
+    const assets = manifest.recursos[theme];
+    const widths = Object.keys(assets.bits)
+      .map(Number)
+      .sort((a, b) => a - b);
     // the smaller bitmap is enough unless the screen is large and dense
-    const need = Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio || 1, 2);
-    const width = need > 2000 && wantsCrisp() ? widths[widths.length - 1] : widths[0];
+    const need =
+      Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio || 1, 2);
+    const width =
+      (need > 2000 && wantsCrisp() ? widths.at(-1) : widths[0]) ?? RB[2];
+    const bitmapUrl = assets.bits[String(width)];
+    if (!bitmapUrl) return;
 
     const [blob, css, life] = await Promise.all([
-      fetch(bits[width]).then((r) => r.blob()),
+      fetch(bitmapUrl).then((r) => r.blob()),
       fetch(assets.css).then((r) => r.text()),
       fetch(assets.vida).then((r) => r.text()),
     ]);
@@ -120,7 +123,8 @@ export class Stage {
   }
 
   private loadCrisp(url: string, version: number) {
-    const idle = window.requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 600));
+    const idle =
+      window.requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 600));
     idle(async () => {
       const text = await fetch(url).then((r) => r.text());
       if (version !== this.version) return;
@@ -151,7 +155,8 @@ export class Stage {
 
   apply(v: View) {
     this.view = v;
-    const W = this.host.clientWidth, H = this.host.clientHeight;
+    const W = this.host.clientWidth,
+      H = this.host.clientHeight;
     if (!W || !H) return;
     const k = Math.max(W / v[2], H / v[3]);
     const x = (W - v[2] * k) / 2 + (RB[0] - v[0]) * k;
@@ -166,13 +171,20 @@ export class Stage {
   }
 
   /** Projects an SVG point to screen pixels for the current (or given) view. */
-  toScreen([sx, sy]: number[], v: View = this.view): [number, number] {
-    const W = this.host.clientWidth, H = this.host.clientHeight;
+  toScreen(
+    [sx, sy]: readonly [number, number],
+    v: View = this.view,
+  ): [number, number] {
+    const W = this.host.clientWidth,
+      H = this.host.clientHeight;
     const k = Math.max(W / v[2], H / v[3]);
-    return [(sx - v[0]) * k + (W - v[2] * k) / 2, (sy - v[1]) * k + (H - v[3] * k) / 2];
+    return [
+      (sx - v[0]) * k + (W - v[2] * k) / 2,
+      (sy - v[1]) * k + (H - v[3] * k) / 2,
+    ];
   }
 
-  private lit: { zone?: string; extra?: string[] } = {};
+  private lit: { zone?: string | undefined; extra?: string[] | undefined } = {};
   /** Highlights a citadel or plant district on the crisp map. */
   highlight(zone?: string, extra?: string[]) {
     this.lit = { zone, extra };
@@ -180,10 +192,19 @@ export class Stage {
   }
   private highlightAgain() {
     if (!this.map) return;
-    this.map.querySelectorAll(".activa").forEach((e) => e.classList.remove("activa"));
+    this.map
+      .querySelectorAll(".activa")
+      .forEach((e) => e.classList.remove("activa"));
     const { zone, extra } = this.lit;
-    if (zone) this.map.querySelectorAll(`.zone[data-zone="${zone}"]`).forEach((e) => e.classList.add("activa"));
-    (extra ?? []).forEach((z) => this.map?.querySelectorAll(`.zona-extra[data-zona="${z}"]`).forEach((e) => e.classList.add("activa")));
+    if (zone)
+      this.map
+        .querySelectorAll(`.zone[data-zone="${zone}"]`)
+        .forEach((e) => e.classList.add("activa"));
+    (extra ?? []).forEach((z) =>
+      this.map
+        ?.querySelectorAll(`.zona-extra[data-zona="${z}"]`)
+        .forEach((e) => e.classList.add("activa")),
+    );
   }
 
   /** Zone id under a screen point, when the crisp map is shown. */

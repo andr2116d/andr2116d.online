@@ -3,7 +3,14 @@
  * the step crossing the middle of the screen chooses the view, the camera shot and
  * the highlighted place. Everything here also works with the keyboard.
  */
-import { Camera, freeArea, frame, reducedMotion, type Area, type Shot } from "./camera";
+import {
+  Camera,
+  freeArea,
+  frame,
+  reducedMotion,
+  type Area,
+  type Shot,
+} from "./camera";
 import { Markers } from "./markers";
 import type { Stage, Theme } from "./stage";
 
@@ -11,9 +18,9 @@ interface Step {
   el: HTMLElement;
   id: string;
   shot: Shot;
-  zone?: string;
-  extra?: string[];
-  marker?: string;
+  zone: string | undefined;
+  extra: string[] | undefined;
+  marker: string | undefined;
   zones: string[];
 }
 interface Chapter {
@@ -26,9 +33,16 @@ interface Chapter {
 
 const parseArea = (s?: string): Area | undefined => {
   if (!s) return undefined;
-  const [x, y, w, h] = s.split(",").map(Number);
+  const [x = 0, y = 0, w = 1, h = 1] = s.split(",").map(Number);
   return { x, y, w, h };
 };
+
+/** Item of a list that must exist (chapters and steps are rendered together). */
+function pick<T>(list: readonly T[], i: number): T {
+  const item = list[i];
+  if (item === undefined) throw new RangeError(`Sin elemento ${i}`);
+  return item;
+}
 
 export class Tour {
   readonly chapters: Chapter[];
@@ -41,7 +55,9 @@ export class Tour {
     readonly markers: Markers,
     readonly stage: Stage,
   ) {
-    this.chapters = [...document.querySelectorAll<HTMLElement>("[data-capitulo]")].map((el) => ({
+    this.chapters = [
+      ...document.querySelectorAll<HTMLElement>("[data-capitulo]"),
+    ].map((el) => ({
       el,
       id: el.id,
       card: el.querySelector<HTMLElement>(".tarjeta") as HTMLElement,
@@ -49,7 +65,11 @@ export class Tour {
       steps: [...el.querySelectorAll<HTMLElement>("[data-paso]")].map((s) => ({
         el: s,
         id: s.dataset.id ?? "",
-        shot: { camera: s.dataset.camera ?? "todo", air: Number(s.dataset.air ?? 1), free: parseArea(el.dataset.libre) },
+        shot: {
+          camera: s.dataset.camera ?? "todo",
+          air: Number(s.dataset.air ?? 1),
+          free: parseArea(el.dataset.libre),
+        },
         zone: s.dataset.zone,
         extra: s.dataset.extra?.split(" "),
         marker: s.dataset.marker,
@@ -57,17 +77,19 @@ export class Tour {
       })),
     }));
     const ids = new Set(this.chapters.map((c) => c.id));
-    this.navLinks = [...document.querySelectorAll<HTMLAnchorElement>(".site-header a[href*='#']")].filter((a) =>
-      ids.has(a.hash.slice(1)),
-    );
+    this.navLinks = [
+      ...document.querySelectorAll<HTMLAnchorElement>(
+        ".site-header a[href*='#']",
+      ),
+    ].filter((a) => ids.has(a.hash.slice(1)));
     this.wire();
   }
 
   get chapter(): Chapter {
-    return this.chapters[this.current.c];
+    return pick(this.chapters, this.current.c);
   }
   get step(): Step {
-    return this.chapter.steps[this.current.s];
+    return pick(this.chapter.steps, this.current.s);
   }
 
   /** The view the camera should show for the current step. */
@@ -83,21 +105,25 @@ export class Tour {
           if (!e.isIntersecting) continue;
           const el = e.target as HTMLElement;
           const c = this.chapters.findIndex((ch) => ch.el.contains(el));
-          const s = this.chapters[c].steps.findIndex((st) => st.el === el);
-          this.activate(c, s);
+          const s =
+            this.chapters[c]?.steps.findIndex((st) => st.el === el) ?? -1;
+          if (s >= 0) this.activate(c, s);
         }
       },
       { rootMargin: "-50% 0px -50% 0px" },
     );
-    this.chapters.forEach((ch) => ch.steps.forEach((s) => observer.observe(s.el)));
+    this.chapters.forEach((ch) =>
+      ch.steps.forEach((s) => observer.observe(s.el)),
+    );
 
     document.addEventListener("click", (e) => {
       const t = e.target as Element;
       const go = t.closest<HTMLElement>("[data-ir]");
       if (go) {
         e.preventDefault();
-        if (this.exploring) document.dispatchEvent(new CustomEvent("mundo:salir"));
-        const [c, s] = (go.dataset.ir ?? "").split(":");
+        if (this.exploring)
+          document.dispatchEvent(new CustomEvent("mundo:salir"));
+        const [c = "", s] = (go.dataset.ir ?? "").split(":");
         this.go(c, s);
         return;
       }
@@ -115,7 +141,12 @@ export class Tour {
 
     addEventListener("keydown", (e) => {
       if (this.exploring || e.altKey || e.metaKey || e.ctrlKey) return;
-      if ((e.target as Element).closest("input, textarea, select, [role='radiogroup'], fieldset")) return;
+      if (
+        (e.target as Element).closest(
+          "input, textarea, select, [role='radiogroup'], fieldset",
+        )
+      )
+        return;
       if (e.key === "ArrowRight" && this.move(1)) e.preventDefault();
       if (e.key === "ArrowLeft" && this.move(-1)) e.preventDefault();
     });
@@ -137,7 +168,10 @@ export class Tour {
         requestAnimationFrame(() => {
           queued = false;
           const total = document.documentElement.scrollHeight - innerHeight;
-          progress?.style.setProperty("transform", `scaleX(${total > 0 ? (scrollY / total).toFixed(4) : 0})`);
+          progress?.style.setProperty(
+            "transform",
+            `scaleX(${total > 0 ? (scrollY / total).toFixed(4) : 0})`,
+          );
           document.documentElement.classList.toggle("bajado", scrollY > 40);
         });
       },
@@ -157,46 +191,68 @@ export class Tour {
   /** Finds the step reached from a zone of the map. */
   goToZone(zone: string) {
     for (const ch of this.chapters)
-      for (const s of ch.steps) if (s.zones.includes(zone)) return this.go(ch.id, s.id);
+      for (const s of ch.steps)
+        if (s.zones.includes(zone)) return this.go(ch.id, s.id);
   }
 
   /** Scrolls to a step (the observer then activates it). */
   go(chapterId: string, stepId?: string) {
-    const c = this.chapters.findIndex((ch) => ch.id === chapterId);
-    if (c < 0) return;
-    const ch = this.chapters[c];
-    const s = Math.max(0, ch.steps.findIndex((st) => st.id === stepId));
+    const ch = this.chapters.find((x) => x.id === chapterId);
+    if (!ch) return;
+    const s = Math.max(
+      0,
+      ch.steps.findIndex((st) => st.id === stepId),
+    );
     const top = ch.el.getBoundingClientRect().top + scrollY;
-    const step = ch.steps[s].el;
-    const y = s ? step.getBoundingClientRect().top + scrollY - innerHeight / 2 + 24 : top;
-    scrollTo({ top: Math.max(top, y), behavior: reducedMotion() ? "auto" : "smooth" });
+    const step = pick(ch.steps, s).el;
+    const y = s
+      ? step.getBoundingClientRect().top + scrollY - innerHeight / 2 + 24
+      : top;
+    scrollTo({
+      top: Math.max(top, y),
+      behavior: reducedMotion() ? "auto" : "smooth",
+    });
   }
 
   /** Previous or next step of the current chapter; false when there is none. */
   move(d: number): boolean {
-    const ch = this.chapter, s = this.current.s + d;
+    const ch = this.chapter,
+      s = this.current.s + d;
     if (ch.steps.length < 2 || s < 0 || s >= ch.steps.length) return false;
-    this.go(ch.id, ch.steps[s].id);
+    this.go(ch.id, pick(ch.steps, s).id);
     return true;
   }
 
   activate(c: number, s: number, force = false) {
-    if (!force && c === this.current.c && s === this.current.s && this.started) return;
+    if (!force && c === this.current.c && s === this.current.s && this.started)
+      return;
     const changed = c !== this.current.c || !this.started;
     this.current = { c, s };
     this.started = true;
-    const ch = this.chapter, step = this.step;
+    const ch = this.chapter,
+      step = this.step;
 
-    ch.el.querySelectorAll<HTMLElement>("[data-vista]").forEach((v) => v.classList.toggle("vista--activa", v.dataset.vista === step.id));
+    ch.el
+      .querySelectorAll<HTMLElement>("[data-vista]")
+      .forEach((v) =>
+        v.classList.toggle("vista--activa", v.dataset.vista === step.id),
+      );
     ch.el.querySelectorAll<HTMLElement>(".pestanas [data-ir]").forEach((b) => {
-      if (b.dataset.ir === `${ch.id}:${step.id}`) b.setAttribute("aria-current", "step");
+      if (b.dataset.ir === `${ch.id}:${step.id}`)
+        b.setAttribute("aria-current", "step");
       else b.removeAttribute("aria-current");
     });
     const counter = ch.el.querySelector<HTMLElement>("[data-contador]");
     if (counter) {
-      counter.textContent = (counter.dataset.plantilla ?? "{n} / {t}").replace("{n}", String(s + 1)).replace("{t}", String(ch.steps.length));
-      ch.el.querySelector<HTMLButtonElement>("[data-mover='-1']")?.toggleAttribute("disabled", s === 0);
-      ch.el.querySelector<HTMLButtonElement>("[data-mover='1']")?.toggleAttribute("disabled", s === ch.steps.length - 1);
+      counter.textContent = (counter.dataset.plantilla ?? "{n} / {t}")
+        .replace("{n}", String(s + 1))
+        .replace("{t}", String(ch.steps.length));
+      ch.el
+        .querySelector<HTMLButtonElement>("[data-mover='-1']")
+        ?.toggleAttribute("disabled", s === 0);
+      ch.el
+        .querySelector<HTMLButtonElement>("[data-mover='1']")
+        ?.toggleAttribute("disabled", s === ch.steps.length - 1);
     }
     for (const a of this.navLinks) {
       if (a.hash.slice(1) === ch.id) a.setAttribute("aria-current", "location");

@@ -10,7 +10,8 @@ import { Tour, resolvedTheme } from "./tour";
 
 const host = document.getElementById("mundo");
 const layer = document.getElementById("marcas");
-const supported = "adoptedStyleSheets" in Document.prototype && "createImageBitmap" in window;
+const supported =
+  "adoptedStyleSheets" in Document.prototype && "createImageBitmap" in window;
 
 if (host && layer && supported) {
   document.documentElement.classList.add("mundo-activo");
@@ -21,16 +22,23 @@ if (host && layer && supported) {
   const tour = new Tour(camera, markers, stage);
 
   const idle = (fn: () => void) =>
-    "requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200);
+    "requestIdleCallback" in window
+      ? requestIdleCallback(fn, { timeout: 1500 })
+      : setTimeout(fn, 200);
   const load = () => stage.load(resolvedTheme());
   if (document.readyState === "complete") idle(load);
   else addEventListener("load", () => idle(load), { once: true });
 
-  new MutationObserver(load).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  new MutationObserver(load).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", load);
 
   let explorer: { toggle: () => void } | null = null;
-  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-explorar]")) {
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    "[data-explorar]",
+  )) {
     button.addEventListener("click", async () => {
       explorer ??= (await import("./explore")).createExplorer(tour);
       explorer.toggle();

@@ -1,6 +1,6 @@
 /** Frames places of the map in the free part of the screen and flies between them. */
-import manifest from "../world.manifest.json";
-import type { Stage, View } from "./stage";
+import { cameraBox, type View } from "../manifest";
+import type { Stage } from "./stage";
 
 export interface Area {
   x: number;
@@ -14,20 +14,21 @@ export interface Shot {
   /** Margin around the place: 1 frames it tightly, 2 shows its surroundings. */
   air?: number;
   /** Fixed free area (fractions of the screen) on large screens. */
-  free?: Area;
+  free?: Area | undefined;
 }
 
-const cameras = manifest.camaras as Record<string, View>;
 export const reducedMotion = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const isNarrow = () => innerWidth < 820;
 
 /** Part of the screen that a card leaves free for the map. */
 export function freeArea(card: DOMRect | null, shot?: Shot): Area {
-  const vw = innerWidth, vh = innerHeight;
+  const vw = innerWidth,
+    vh = innerHeight;
   if (!card) return { x: 0, y: 0.08, w: 1, h: 0.92 };
   if (isNarrow()) {
-    const top = 64 / vh, bottom = Math.max(0.32, Math.min(0.62, (card.top - 12) / vh));
+    const top = 64 / vh,
+      bottom = Math.max(0.32, Math.min(0.62, (card.top - 12) / vh));
     return { x: 0, y: top, w: 1, h: bottom - top };
   }
   if (shot?.free) return shot.free;
@@ -37,15 +38,19 @@ export function freeArea(card: DOMRect | null, shot?: Shot): Area {
 
 /** View box that shows a place inside a free area of the screen. */
 export function frame(shot: Shot, area: Area): View {
-  let [x, y, w, h] = cameras[shot.camera] ?? cameras.todo;
+  const [x, y, w0, h0] = cameraBox(shot.camera);
+  let w = w0,
+    h = h0;
   const air = shot.air ?? 1;
-  const cx = x + w / 2, cy = y + h / 2;
+  const cx = x + w / 2,
+    cy = y + h / 2;
   w *= air;
   h *= air;
   const aspect = (innerWidth * area.w) / (innerHeight * area.h);
   if (w / h > aspect) h = w / aspect;
   else w = h * aspect;
-  const VW = w / area.w, VH = h / area.h;
+  const VW = w / area.w,
+    VH = h / area.h;
   return [cx - w / 2 - area.x * VW, cy - h / 2 - area.y * VH, VW, VH];
 }
 
@@ -92,11 +97,18 @@ export class Camera {
       this.show(v, false);
       return;
     }
-    const from = this.view.slice() as View, t0 = performance.now();
+    const from = this.view.slice() as View,
+      t0 = performance.now();
     const step = (t: number) => {
       const u = Math.min(1, (t - t0) / duration);
       const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-      const now = from.map((a, i) => a + (v[i] - a) * e) as View;
+      const mix = (a: number, b: number) => a + (b - a) * e;
+      const now: View = [
+        mix(from[0], v[0]),
+        mix(from[1], v[1]),
+        mix(from[2], v[2]),
+        mix(from[3], v[3]),
+      ];
       if (u < 1) {
         this.show(now, true);
         this.frameId = requestAnimationFrame(step);
