@@ -23,15 +23,37 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: "Manrope",
-      cssVariable: "--font-manrope",
+      name: "Figtree",
+      cssVariable: "--font-figtree",
       fallbacks: ["system-ui", "sans-serif"],
       options: {
         variants: [
           {
-            src: ["./src/assets/fonts/manrope-latin.woff2"],
-            weight: "200 800",
+            src: ["./src/assets/fonts/figtree/figtree-latin.woff2"],
+            weight: "300 900",
             style: "normal",
+          },
+        ],
+      },
+    },
+    {
+      provider: fontProviders.local(),
+      name: "DM Serif Display",
+      cssVariable: "--font-dm-serif",
+      fallbacks: ["Georgia", "serif"],
+      options: {
+        variants: [
+          {
+            src: ["./src/assets/fonts/dm-serif/dm-serif-display-latin.woff2"],
+            weight: "400",
+            style: "normal",
+          },
+          {
+            src: [
+              "./src/assets/fonts/dm-serif/dm-serif-display-latin-italic.woff2",
+            ],
+            weight: "400",
+            style: "italic",
           },
         ],
       },
