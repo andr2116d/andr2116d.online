@@ -102,6 +102,8 @@
 
   /* ---------- Cámara ---------- */
   let lienzo = null, vista = [0, 0, ANCHO, ALTO], destino = vista.slice(), anim = null;
+  // cámara libre del modo explorar: objetivo, inercia y bucle propio
+  let obj = null, vel = { x: 0, y: 0 }, bucle = 0;
 
   function cajaMundo([x0, y0, x1, y1, alto = 2], este) {
     const ps = [];
@@ -188,6 +190,7 @@
   function irA(v, dur = 1100) {
     destino = v;
     cancelAnimationFrame(anim);
+    cancelAnimationFrame(bucle); bucle = 0; obj = null; vel = { x: 0, y: 0 };
     if (quieto) { vista = v.slice(); asentar(); return; }
     empezar();
     const desde = vista.slice(), t0 = performance.now();
@@ -340,15 +343,17 @@
   let explorando = false;
   const bExplorar = document.getElementById("explorar"), panelExplora = document.getElementById("explora"), ficha = document.getElementById("ficha");
   const arrastre = { activo: false, movido: false, x: 0, y: 0, v: null };
-  const VISTA_TOTAL = { pantalla: [40, 140, 2220, 1060] };
+  const vistaTotal = () => ({ pantalla: [40, 140, 2220, 1060] });
 
   function entrarExplorar() {
     explorando = true;
     raiz.classList.add("explorando");
     bExplorar.setAttribute("aria-pressed", "true");
     panelExplora.hidden = false;
+    ayuda.classList.remove("oculta");
+    clearTimeout(ayudaT); ayudaT = setTimeout(ocultarAyuda, 6000);
     marcar();
-    irA(encuadre(VISTA_TOTAL), 900);
+    irA(encuadre(vistaTotal()), 900);
   }
   function salirExplorar() {
     explorando = false;
@@ -386,42 +391,154 @@
 
   bExplorar.addEventListener("click", () => (explorando ? salirExplorar() : entrarExplorar()));
   document.getElementById("volver").addEventListener("click", salirExplorar);
-  ficha.querySelector(".ficha__cerrar").addEventListener("click", () => { cerrarFicha(); irA(encuadre(VISTA_TOTAL), 800); });
+  ficha.querySelector(".ficha__cerrar").addEventListener("click", () => { cerrarFicha(); irA(encuadre(vistaTotal()), 800); });
   ficha.querySelector("[data-recorrido]").addEventListener("click", (e) => { const d = e.currentTarget.dataset.destino.split(":"); salirExplorar(); ir(d); });
   ficha.addEventListener("click", (e) => { const a = e.target.closest("[data-ir]"); if (a) { e.preventDefault(); ir(a.dataset.ir.split(":")); } });
   panelExplora.querySelectorAll("[data-lugar]").forEach((b) => b.addEventListener("click", () => ir(LUGARES.find((l) => l.id === b.dataset.lugar).ir)));
   addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || !explorando) return;
-    if (!ficha.hidden) { cerrarFicha(); irA(encuadre(VISTA_TOTAL), 800); } else salirExplorar();
+    if (!ficha.hidden) { cerrarFicha(); irA(encuadre(vistaTotal()), 800); } else salirExplorar();
   });
 
-  function zoom(f, cx = 0.5, cy = 0.5) {
-    const [x, y, w, h] = destino, nw = Math.min(ANCHO * 1.2, Math.max(240, w / f)), nh = nw * (h / w);
-    irA([x + (w - nw) * cx, y + (h - nh) * cy, nw, nh], 260);
+  /* ---------- Cámara libre: arrastre con inercia, zoom hacia el cursor, gestos y teclado ----------
+     La cámara se describe por su centro (x, y) en unidades del mapa y su escala s en píxeles por unidad. */
+  const Wp = () => host.clientWidth, Hp = () => host.clientHeight;
+  const camDe = (v) => ({ x: v[0] + v[2] / 2, y: v[1] + v[3] / 2, s: Math.max(Wp() / v[2], Hp() / v[3]) });
+  const vistaDe = (c) => [c.x - Wp() / (2 * c.s), c.y - Hp() / (2 * c.s), Wp() / c.s, Hp() / c.s];
+  const entre = (v, a, b) => Math.min(b, Math.max(a, v));
+  const sMin = () => Math.min(Wp() / (ANCHO + 300), Hp() / (ALTO + 100));
+  const sMax = () => (esMovil() ? 2.6 : 3.4);
+  const limitar = (c) => ({ s: entre(c.s, sMin(), sMax()), x: entre(c.x, 0, ANCHO), y: entre(c.y, 140, ALTO - 40) });
+
+  function verCam(c) {
+    vista = destino = vistaDe(c);
+    empezar();
+    aplicarVista(vista);
   }
-  panelExplora.querySelectorAll("[data-zoom]").forEach((b) => b.addEventListener("click", () => zoom(+b.dataset.zoom > 0 ? 1.4 : 1 / 1.4)));
-  host.addEventListener("wheel", (e) => {
-    if (!explorando) return;
+  /* Acerca la cámara al objetivo de forma suave; también aplica la inercia al soltar */
+  function tick() {
+    bucle = 0;
+    if (!obj) return;
+    if (vel.x || vel.y) {
+      obj = { ...obj, x: obj.x + vel.x, y: obj.y + vel.y };
+      vel = { x: vel.x * 0.88, y: vel.y * 0.88 };
+      if (Math.hypot(vel.x, vel.y) * obj.s < 0.25) vel = { x: 0, y: 0 };
+    }
+    obj = limitar(obj);
+    const c = camDe(vista), t = 0.2;
+    let n = { s: Math.exp(Math.log(c.s) + (Math.log(obj.s) - Math.log(c.s)) * t), x: c.x + (obj.x - c.x) * t, y: c.y + (obj.y - c.y) * t };
+    const listo = !vel.x && !vel.y && Math.abs(n.s / obj.s - 1) < 0.002 && Math.hypot(n.x - obj.x, n.y - obj.y) * n.s < 0.4;
+    if (listo) n = obj;
+    verCam(n);
+    if (listo) asentar(); else bucle = requestAnimationFrame(tick);
+  }
+  function animar() {
+    cancelAnimationFrame(anim);
+    if (quieto) { obj = limitar(obj); vel = { x: 0, y: 0 }; verCam(obj); asentar(); return; }
+    if (!bucle) bucle = requestAnimationFrame(tick);
+  }
+  /* Zoom que deja fijo el punto del mapa que está bajo el cursor */
+  function zoomEn(f, px = Wp() / 2, py = Hp() / 2) {
+    const b = obj || camDe(vista), s2 = entre(b.s * f, sMin(), sMax());
+    const X = b.x + (px - Wp() / 2) / b.s, Y = b.y + (py - Hp() / 2) / b.s;
+    obj = { s: s2, x: X - (px - Wp() / 2) / s2, y: Y - (py - Hp() / 2) / s2 };
+    vel = { x: 0, y: 0 };
+    animar();
+  }
+  function desplazar(dx, dy, suave = true) {
+    const b = obj || camDe(vista);
+    obj = limitar({ ...b, x: b.x + dx / b.s, y: b.y + dy / b.s });
+    vel = { x: 0, y: 0 };
+    if (suave) animar(); else { cancelAnimationFrame(bucle); bucle = 0; verCam(obj); }
+  }
+
+  const ayuda = document.getElementById("explora-ayuda");
+  let ayudaT = 0;
+  function ocultarAyuda() { ayuda.classList.add("oculta"); }
+
+  panelExplora.querySelectorAll("[data-zoom]").forEach((b) => b.addEventListener("click", () => zoomEn(+b.dataset.zoom > 0 ? 1.6 : 1 / 1.6)));
+  document.getElementById("ver-todo").addEventListener("click", () => { cerrarFicha(); irA(encuadre(vistaTotal()), 800); });
+
+  /* Rueda del ratón: zoom. Trackpad: dos dedos desplazan y pellizcar hace zoom. */
+  // en todo el documento, para que también funcione sobre las marcas
+  addEventListener("wheel", (e) => {
+    if (!explorando || e.target.closest(".ficha, .explora__barra, .barra")) return;
     e.preventDefault();
-    const r = host.getBoundingClientRect();
-    zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    ocultarAyuda();
+    const r = host.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? Hp() : 1, dx = e.deltaX * k, dy = e.deltaY * k;
+    const rueda = e.deltaMode !== 0 || (dx === 0 && Math.abs(dy) >= 40 && Number.isInteger(dy));
+    if (e.ctrlKey) zoomEn(Math.exp(-dy * 0.012), px, py);
+    else if (rueda) zoomEn(Math.exp(-dy * 0.0022), px, py);
+    else desplazar(dx, dy, false);
   }, { passive: false });
+
+  /* Arrastre con uno o dos dedos (o el ratón) */
+  const punteros = new Map();
+  let gesto = null;
+  const local = (e) => { const r = host.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  function iniciarGesto() { gesto = { cam: camDe(vista), pts: [...punteros.values()].map((p) => ({ ...p })), hist: [] }; }
   host.addEventListener("pointerdown", (e) => {
-    if (!explorando) return;
-    Object.assign(arrastre, { activo: true, movido: false, x: e.clientX, y: e.clientY, v: destino.slice() });
-    host.setPointerCapture(e.pointerId);
+    if (!explorando || (e.pointerType === "mouse" && e.button !== 0)) return;
+    cancelAnimationFrame(anim); cancelAnimationFrame(bucle); bucle = 0;
+    obj = null; vel = { x: 0, y: 0 };
+    punteros.set(e.pointerId, local(e));
+    if (punteros.size === 1) arrastre.movido = false;
+    iniciarGesto();
   });
   host.addEventListener("pointermove", (e) => {
-    if (!arrastre.activo) return;
-    const dx = e.clientX - arrastre.x, dy = e.clientY - arrastre.y;
-    if (Math.abs(dx) + Math.abs(dy) > 4) arrastre.movido = true;
-    const k = Math.min(arrastre.v[2] / host.clientWidth, arrastre.v[3] / host.clientHeight);
-    cancelAnimationFrame(anim);
-    if (arrastre.movido) empezar();
-    vista = destino = [arrastre.v[0] - dx * k, arrastre.v[1] - dy * k, arrastre.v[2], arrastre.v[3]];
-    aplicarVista(vista);
+    if (!punteros.has(e.pointerId) || !gesto) return;
+    punteros.set(e.pointerId, local(e));
+    const pts = [...punteros.values()], g = gesto;
+    let c;
+    if (pts.length === 1) {
+      const dx = pts[0].x - g.pts[0].x, dy = pts[0].y - g.pts[0].y;
+      if (!arrastre.movido && Math.hypot(dx, dy) < 4) return;
+      c = { s: g.cam.s, x: g.cam.x - dx / g.cam.s, y: g.cam.y - dy / g.cam.s };
+    } else {
+      const m0 = { x: (g.pts[0].x + g.pts[1].x) / 2, y: (g.pts[0].y + g.pts[1].y) / 2 }, m = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      const d0 = Math.hypot(g.pts[0].x - g.pts[1].x, g.pts[0].y - g.pts[1].y) || 1, d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const s2 = entre(g.cam.s * d / d0, sMin(), sMax());
+      const X = g.cam.x + (m0.x - Wp() / 2) / g.cam.s, Y = g.cam.y + (m0.y - Hp() / 2) / g.cam.s;
+      c = { s: s2, x: X - (m.x - Wp() / 2) / s2, y: Y - (m.y - Hp() / 2) / s2 };
+    }
+    if (!arrastre.movido) { arrastre.movido = true; host.setPointerCapture(e.pointerId); host.classList.add("arrastrando"); ocultarAyuda(); }
+    obj = limitar(c);
+    g.hist.push({ t: performance.now(), x: obj.x, y: obj.y, s: obj.s });
+    while (g.hist.length > 2 && performance.now() - g.hist[0].t > 90) g.hist.shift();
+    verCam(obj);
   });
-  host.addEventListener("pointerup", () => { arrastre.activo = false; if (moviendo) asentar(); setTimeout(() => (arrastre.movido = false), 0); });
+  function soltar(e) {
+    if (!punteros.delete(e.pointerId)) return;
+    if (punteros.size) { iniciarGesto(); return; }
+    host.classList.remove("arrastrando");
+    const h = gesto && gesto.hist;
+    gesto = null;
+    if (h && h.length > 1 && performance.now() - h[h.length - 1].t < 60) {
+      const a = h[0], b = h[h.length - 1], dt = Math.max(8, b.t - a.t);
+      vel = { x: ((b.x - a.x) / dt) * 16.7, y: ((b.y - a.y) / dt) * 16.7 };
+      // tope de velocidad: unos 36 px por cuadro en pantalla
+      const rap = Math.hypot(vel.x, vel.y) * b.s || 0, tope = 36;
+      if (rap > tope) vel = { x: (vel.x * tope) / rap, y: (vel.y * tope) / rap };
+    }
+    if (vel.x || vel.y) animar(); else if (moviendo) asentar();
+    setTimeout(() => (arrastre.movido = false), 0);
+  }
+  host.addEventListener("pointerup", soltar);
+  host.addEventListener("pointercancel", soltar);
+  host.addEventListener("dblclick", (e) => { if (!explorando) return; const p = local(e); zoomEn(e.shiftKey ? 1 / 2 : 2, p.x, p.y); });
+
+  /* Teclado: flechas para moverse, + y − para el zoom, 0 para ver todo */
+  addEventListener("keydown", (e) => {
+    if (!explorando || e.altKey || e.metaKey || e.ctrlKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    const paso = 140, mapa = { ArrowLeft: [-paso, 0], ArrowRight: [paso, 0], ArrowUp: [0, -paso], ArrowDown: [0, paso] };
+    if (mapa[e.key]) { desplazar(...mapa[e.key]); e.preventDefault(); }
+    else if (e.key === "+" || e.key === "=") zoomEn(1.5);
+    else if (e.key === "-" || e.key === "_") zoomEn(1 / 1.5);
+    else if (e.key === "0") irA(encuadre(vistaTotal()), 800);
+    else return;
+    ocultarAyuda();
+  });
 
   /* ---------- Tema ---------- */
   const bTema = document.getElementById("tema");
