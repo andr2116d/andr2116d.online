@@ -1,5 +1,5 @@
-// Renders the 1200×630 Open Graph images into public/og/{es,en}/.
-// Data comes from the project collection, so re-run after editing content:
+// Renders the 1200×630 Open Graph images into public/og/{es,en}/ over the home map.
+// Data comes from the project collection, so re-run after editing content or the map:
 //   node scripts/generate-og.mjs
 import { chromium } from "@playwright/test";
 import { mkdir, readFile, readdir } from "node:fs/promises";
@@ -12,9 +12,17 @@ const OUT = "public/og";
 const NAME = "Johel Andreé Vargas Villanueva";
 const DOMAIN = "andr2116d.online";
 
-const font = (await readFile("src/assets/fonts/manrope-latin.woff2")).toString(
-  "base64",
+const b64 = async (path) => (await readFile(path)).toString("base64");
+const sans = await b64("src/assets/fonts/figtree/figtree-latin.woff2");
+const serif = await b64(
+  "src/assets/fonts/dm-serif/dm-serif-display-latin.woff2",
 );
+// The painted map of the home (scripts/generate-world.mjs) is the background
+const world = JSON.parse(
+  await readFile("src/features/world/world.manifest.json", "utf8"),
+);
+const smallest = String(Math.min(...world.anchos));
+const map = await b64(`public${world.recursos.light.bits[smallest]}`);
 
 const base = {
   es: {
@@ -61,32 +69,29 @@ const escape = (value) =>
 
 function template({ kicker, title, subtitle, tag }) {
   return `<!doctype html><html><head><meta charset="utf-8"><style>
-  @font-face { font-family: Manrope; src: url(data:font/woff2;base64,${font}) format("woff2"); font-weight: 200 800; }
+  @font-face { font-family: Figtree; src: url(data:font/woff2;base64,${sans}) format("woff2"); font-weight: 300 900; }
+  @font-face { font-family: "DM Serif Display"; src: url(data:font/woff2;base64,${serif}) format("woff2"); }
   * { margin: 0; box-sizing: border-box; }
-  body { width: 1200px; height: 630px; font-family: Manrope, sans-serif; color: #f3f1f8;
-    background: radial-gradient(700px 420px at 88% 0%, rgba(198,182,247,.2), transparent 70%),
-      radial-gradient(500px 360px at 0% 100%, rgba(142,220,195,.14), transparent 70%),
-      linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px) 0 0/48px 48px,
-      linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px) 0 0/48px 48px, #0d0d11;
-    display: flex; flex-direction: column; justify-content: space-between; padding: 64px 72px; }
-  .top { display: flex; align-items: center; gap: 18px; font: 500 24px ui-monospace, Menlo, monospace;
-    letter-spacing: .04em; text-transform: uppercase; color: #8edcc3; }
-  .tag { padding: 4px 12px; border: 1.5px solid #3d3c4b; border-radius: 8px; color: #c6b6f7; }
-  h1 { font-size: ${title.length > 24 ? 76 : 96}px; font-weight: 750; letter-spacing: -.05em; line-height: 1.02; max-width: 1000px; }
-  p { margin-top: 22px; font-size: 38px; font-weight: 600; letter-spacing: -.02em; max-width: 980px;
-    background: linear-gradient(90deg, #8edcc3, #c6b6f7); -webkit-background-clip: text; color: transparent; }
-  .foot { display: flex; align-items: center; justify-content: space-between; font-size: 26px; color: #b6b1c3; }
-  .brand { display: flex; align-items: center; gap: 14px; color: #f3f1f8; font-weight: 700; }
-  .mark, .mark svg { width: 52px; height: 52px; display: block; }
-  .watermark { position: absolute; right: -70px; top: 50%; width: 540px; height: 540px; transform: translateY(-50%); opacity: .16; }
-  .watermark svg { width: 100%; height: 100%; display: block; }
-  body > div:not(.watermark) { position: relative; }
+  body { position: relative; width: 1200px; height: 630px; overflow: hidden; font-family: Figtree, sans-serif; color: #24190f; background: #bfd3d8; }
+  .map { position: absolute; left: 0; top: -200px; width: 1900px; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(36,25,15,.28), transparent 55%), radial-gradient(ellipse 120% 90% at 60% 45%, transparent 55%, rgba(60,35,10,.3)); }
+  .card { position: absolute; left: 56px; top: 56px; bottom: 56px; width: 640px; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 48px 52px; border-radius: 22px; background: #fffaf2; box-shadow: 0 30px 70px -30px rgba(60,35,10,.6); }
+  .top { display: flex; align-items: center; gap: 14px; font-size: 24px; font-weight: 800; color: #9e3d27; }
+  .tag { padding: 3px 12px; border-radius: 999px; background: #f3dccf; }
+  h1 { font-family: "DM Serif Display", serif; font-weight: 400; font-size: ${title.length > 22 ? 64 : 84}px; line-height: .98; letter-spacing: -.01em; }
+  p { margin-top: 18px; font-size: 30px; font-weight: 600; line-height: 1.25; color: #574535; }
+  .foot { display: flex; align-items: center; justify-content: space-between; font-size: 22px; font-weight: 700; color: #574535; }
+  .brand { display: flex; align-items: center; gap: 12px; color: #24190f; }
+  .mark, .mark svg { width: 44px; height: 44px; display: block; }
   </style></head><body>
-  <div class="watermark">${MARK}</div>
-  <div class="top">${tag ? `<span class="tag">${escape(tag)}</span>` : ""}<span>${escape(kicker)}</span></div>
-  <div><h1>${escape(title)}</h1><p>${escape(subtitle)}</p></div>
-  <div class="foot"><span class="brand"><span class="mark">${MARK}</span>${escape(tag ? NAME : "andr2116d")}</span>
-    <span>${DOMAIN}</span></div></body></html>`;
+  <img class="map" src="data:image/webp;base64,${map}" alt="">
+  <div class="shade"></div>
+  <div class="card">
+    <div class="top">${tag ? `<span class="tag">${escape(tag)}</span>` : ""}<span>${escape(kicker)}</span></div>
+    <div><h1>${escape(title)}</h1><p>${escape(subtitle)}</p></div>
+    <div class="foot"><span class="brand"><span class="mark">${MARK}</span>andr2116d</span><span>${DOMAIN}</span></div>
+  </div></body></html>`;
 }
 
 const jobs = [];
