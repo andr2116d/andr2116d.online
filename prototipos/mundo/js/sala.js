@@ -1,13 +1,11 @@
 /* Panel de la sala de control: curva de recuperación y ley del concentrado
-   frente a la dosis de xantato, con un punto óptimo que el "modelo" encuentra.
-   Las burbujas de las celdas del mapa se aceleran con la dosis. */
+   frente a la dosis de xantato, con un punto óptimo que el "modelo" encuentra. */
 (function () {
   "use strict";
   const graf = document.getElementById("hmi-graf");
   if (!graf) return;
   const rango = document.getElementById("hmi-rango"), salida = document.getElementById("hmi-dosis");
   const lRec = document.getElementById("hmi-rec"), lLey = document.getElementById("hmi-ley"), bAuto = document.getElementById("hmi-auto");
-  const mundo = document.getElementById("mundo");
   const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Modelo sencillo de una celda: la recuperación satura con la dosis y la ley cae por arrastre de ganga
@@ -41,8 +39,6 @@
     salida.textContent = Math.round(d) + " g/t";
     lRec.textContent = rec(d).toFixed(1).replace(".", ",") + " %";
     lLey.textContent = ley(d).toFixed(1).replace(".", ",") + " %";
-    // más reactivo, más burbujas
-    mundo.style.setProperty("--burbuja", (2.9 - (d / D1) * 2.1).toFixed(2) + "s");
   }
 
   rango.addEventListener("input", () => pintar(+rango.value));
