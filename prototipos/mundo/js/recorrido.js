@@ -47,7 +47,7 @@
   `;
   // zona del mundo que se pinta en el mapa de bits, con margen alrededor del lienzo
   const RB = [-700, -450, ANCHO + 1400, ALTO + 900];
-  let bits = null, vida = null, bitsListo = false, version = 0;
+  let bits = null, vida = null, bitsListo = false, version = 0, escala = 1;
 
   function dibujar() {
     const tema = raiz.dataset.tema === "noche" ? "dark" : "light";
@@ -93,6 +93,8 @@
       bits.style.width = RB[2] + "px"; bits.style.height = RB[3] + "px";
       bits.getContext("2d").drawImage(img, 0, 0, bits.width, bits.height);
       bitsListo = true;
+      escala = S;
+      dibujarMini();
     } catch (e) {
       bitsListo = false;
     } finally {
@@ -197,6 +199,7 @@
     const paso = (t) => {
       const u = Math.min(1, (t - t0) / dur), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
       vista = desde.map((a, i) => a + (v[i] - a) * e);
+      if (explorando) pintarMini();
       if (u < 1) { aplicarVista(vista); anim = requestAnimationFrame(paso); } else asentar();
     };
     anim = requestAnimationFrame(paso);
@@ -352,6 +355,7 @@
     panelExplora.hidden = false;
     ayuda.classList.remove("oculta");
     clearTimeout(ayudaT); ayudaT = setTimeout(ocultarAyuda, 6000);
+    dibujarMini();
     marcar();
     irA(encuadre(vistaTotal()), 900);
   }
@@ -414,6 +418,7 @@
     vista = destino = vistaDe(c);
     empezar();
     aplicarVista(vista);
+    pintarMini();
   }
   /* Acerca la cámara al objetivo de forma suave; también aplica la inercia al soltar */
   function tick() {
@@ -462,7 +467,7 @@
   /* Rueda del ratón: zoom. Trackpad: dos dedos desplazan y pellizcar hace zoom. */
   // en todo el documento, para que también funcione sobre las marcas
   addEventListener("wheel", (e) => {
-    if (!explorando || e.target.closest(".ficha, .explora__barra, .barra")) return;
+    if (!explorando || e.target.closest(".ficha, .explora__barra, .minimapa, .barra")) return;
     e.preventDefault();
     ocultarAyuda();
     const r = host.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
@@ -539,6 +544,36 @@
     else return;
     ocultarAyuda();
   });
+
+  /* ---------- Minimapa: el mundo entero con el recuadro de lo que se ve ---------- */
+  const MINI = [0, 120, ANCHO, ALTO - 160];
+  const mini = document.getElementById("minimapa"), miniLienzo = mini.querySelector("canvas"), miniVista = mini.querySelector(".minimapa__vista");
+  function dibujarMini() {
+    if (!bitsListo) return;
+    const r = Math.min(2, devicePixelRatio || 1), w = mini.clientWidth || 220, h = Math.round(w * MINI[3] / MINI[2]);
+    miniLienzo.width = w * r; miniLienzo.height = h * r;
+    miniLienzo.style.height = h + "px";
+    miniLienzo.getContext("2d").drawImage(bits, (MINI[0] - RB[0]) * escala, (MINI[1] - RB[1]) * escala, MINI[2] * escala, MINI[3] * escala, 0, 0, miniLienzo.width, miniLienzo.height);
+    pintarMini();
+  }
+  function pintarMini() {
+    const v = vista, L = (v[0] - MINI[0]) / MINI[2], T = (v[1] - MINI[1]) / MINI[3];
+    const a = Math.max(0, L), b = Math.max(0, T), c = Math.min(1, L + v[2] / MINI[2]), d = Math.min(1, T + v[3] / MINI[3]);
+    miniVista.style.left = a * 100 + "%"; miniVista.style.top = b * 100 + "%";
+    miniVista.style.width = Math.max(0, c - a) * 100 + "%"; miniVista.style.height = Math.max(0, d - b) * 100 + "%";
+  }
+  function irMini(e) {
+    const r = miniLienzo.getBoundingClientRect();
+    const x = MINI[0] + ((e.clientX - r.left) / r.width) * MINI[2], y = MINI[1] + ((e.clientY - r.top) / r.height) * MINI[3];
+    obj = limitar({ ...(obj || camDe(vista)), x, y });
+    vel = { x: 0, y: 0 };
+    animar();
+  }
+  let enMini = false;
+  mini.addEventListener("pointerdown", (e) => { enMini = true; mini.setPointerCapture(e.pointerId); irMini(e); ocultarAyuda(); });
+  mini.addEventListener("pointermove", (e) => { if (enMini) irMini(e); });
+  mini.addEventListener("pointerup", () => (enMini = false));
+  mini.addEventListener("pointercancel", () => (enMini = false));
 
   /* ---------- Tema ---------- */
   const bTema = document.getElementById("tema");
