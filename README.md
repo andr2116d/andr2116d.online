@@ -2,7 +2,7 @@
 
 Web personal de **Johel Andreé Vargas Villanueva**, estudiante de Ingeniería Química (UNT) y de Ingeniería de Sistemas e Inteligencia Artificial (UPAO) en Trujillo, Perú. Portafolio de proyectos, formación, stack y CV, en español e inglés.
 
-Sitio estático hecho con [Astro 7](https://astro.build): sin frameworks de UI, con JavaScript mínimo (tema, menú, canvas del hero y copiar correo) y contenido verificable a partir de repositorios públicos.
+Sitio estático hecho con [Astro 7](https://astro.build), sin frameworks de UI. La portada es un recorrido por un mundo isométrico: las ciudadelas de Chan Chan (un proyecto cada una), la mina y la planta concentradora, los reactores y los servidores. Al bajar, la cámara viaja por el mapa y cada capítulo muestra proyectos, stack, formación y contacto; también se puede explorar libremente. El contenido es verificable a partir de repositorios públicos.
 
 ## Requisitos
 
@@ -36,12 +36,13 @@ pnpm dev                                # http://localhost:4321
 
 Scripts de mantenimiento (`scripts/`):
 
-| Script                                 | Uso                                                                                                 |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `node scripts/capture-projects.mjs`    | Vuelve a capturar las demos públicas en `src/assets/projects/`.                                     |
-| `node scripts/generate-og.mjs`         | Regenera las imágenes Open Graph (1200×630) en `public/og/`. Ejecutar tras cambiar proyectos.       |
-| `node scripts/generate-icons.mjs`      | Genera `public/favicon.svg` desde el logotipo (`src/shared/brand/trefoil.ts`) y los iconos ICO/PNG. |
-| `node scripts/serve-dist.mjs [puerto]` | Servidor estático mínimo de `dist/` (usado por pruebas y Lighthouse).                               |
+| Script                                 | Uso                                                                                                                                                                                    |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `node scripts/capture-projects.mjs`    | Vuelve a capturar las demos públicas en `src/assets/projects/`.                                                                                                                        |
+| `node scripts/generate-og.mjs`         | Regenera las imágenes Open Graph (1200×630) en `public/og/`. Ejecutar tras cambiar proyectos.                                                                                          |
+| `node scripts/generate-world.mjs`      | Genera el mapa de la portada en `public/mundo/` (SVG, capa de vida, CSS e imágenes) y su manifiesto. Ejecutar tras cambiar el generador o los proyectos, y antes de `generate-og.mjs`. |
+| `node scripts/generate-icons.mjs`      | Genera `public/favicon.svg` desde el logotipo (`src/shared/brand/trefoil.ts`) y los iconos ICO/PNG.                                                                                    |
+| `node scripts/serve-dist.mjs [puerto]` | Servidor estático mínimo de `dist/` (usado por pruebas y Lighthouse).                                                                                                                  |
 
 ## Estructura
 
@@ -52,9 +53,12 @@ src/
 ├── content.config.ts        Esquema Zod de la colección de proyectos
 ├── content/projects/*.json  Un archivo por proyecto (ES y EN), basado en su repositorio
 ├── features/
-│   ├── hero/                Presentación + figura de partículas (canvas diferido)
+│   ├── world/               Portada: mapa, recorrido por capítulos y modo explorar
+│   │   ├── engine/          Generador del mundo isométrico (solo al crear recursos)
+│   │   ├── runtime/         Cliente: lienzo, cámara, marcas, recorrido, explorar, sala
+│   │   └── chapters/        Inicio, proyectos, stack, sala de control, quién soy, contacto
 │   ├── projects/            Tarjetas, portadas, página de caso y diagrama de flujo
-│   ├── education/           Formación con logotipos oficiales y diagrama de Venn
+│   ├── education/           Datos de formación (ciclo, egreso, logotipos)
 │   ├── stack/               Tabla periódica accesible (radios nativos, sin JS)
 │   ├── contact/             Correo, copiar y perfiles
 │   ├── cv/                  CV imprimible en A4
@@ -69,7 +73,7 @@ src/
 ├── layouts/BaseLayout.astro
 ├── pages/                   Rutas finas que solo eligen idioma y vista
 ├── styles/                  tokens.css (light-dark) y global.css
-└── assets/                  Fuente Manrope, logotipos y capturas
+└── assets/                  Fuentes, logotipos y capturas
 scripts/                     Generadores y auditorías
 tests/                       Playwright + axe
 docs/                        Decisiones técnicas y estrategia SEO
@@ -116,12 +120,13 @@ Producción en **Vercel**, desplegada automáticamente desde la rama `main` de G
 En la build local (datos de laboratorio, no de usuarios reales):
 
 - Lighthouse móvil: Rendimiento 99–100, Accesibilidad 100, Buenas prácticas 100, SEO 100; LCP 1,5–1,8 s, CLS 0, TBT 0 ms.
-- 101 pruebas Playwright en escritorio y móvil, incluidas axe WCAG 2.2 AA en ambos temas sin infracciones.
-- JavaScript externo: 1,1 KB gzip; CSS de la portada ≈ 7,5 KB gzip.
+- Lighthouse escritorio: 100 en las cuatro categorías en todas las páginas medidas. Móvil: portada 95–96 (LCP ≈ 2,4 s, TBT 0 ms), casos y CV 99.
+- 125 pruebas Playwright en escritorio y móvil, incluidas axe WCAG 2.2 AA en ambos temas, el recorrido con teclado, el modo explorar y la portada sin JavaScript.
+- Mapa: imagen de 67 KB (móvil) o 144 KB (escritorio), capa de vida de 6 KB y SVG nítido de 84 KB solo en pantallas grandes, todo comprimido y con nombres con hash. Se carga después de la primera interacción o un momento después de la carga.
 
 ## Licencias y créditos
 
 - Código y textos: © 2026 Johel Andreé Vargas Villanueva.
-- Tipografía Manrope: SIL Open Font License (`src/assets/fonts/OFL.txt`).
+- Tipografías Figtree y DM Serif Display (sitio) y Manrope (CV en PDF): SIL Open Font License (`src/assets/fonts/*/OFL.txt`).
 - Logotipos de la UNT y de la UPAO: propiedad de cada universidad, usados solo como identificación académica. Procedencia y avisos en `src/assets/logos/README.md`.
 - Capturas de proyectos: interfaces públicas de los propios proyectos.
