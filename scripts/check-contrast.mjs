@@ -29,10 +29,13 @@ const foregrounds = [
   "--text-subtle",
   "--accent",
   "--chem",
+  "--gold",
   "--group-backend",
   "--group-frontend",
   "--group-data",
+  "--group-bases",
   "--group-cloud",
+  "--group-tools",
 ];
 const backgrounds = ["--bg", "--surface", "--surface-2"];
 const pairs = [
