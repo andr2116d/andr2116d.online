@@ -346,7 +346,8 @@
   let explorando = false;
   const bExplorar = document.getElementById("explorar"), panelExplora = document.getElementById("explora"), ficha = document.getElementById("ficha");
   const arrastre = { activo: false, movido: false, x: 0, y: 0, v: null };
-  const vistaTotal = () => ({ pantalla: [40, 140, 2220, 1060] });
+  // en pantallas angostas el mundo entero queda diminuto: se empieza por la ciudad y la planta
+  const vistaTotal = () => (esMovil() ? { pantalla: [260, 300, 1150, 760] } : { pantalla: [40, 140, 2220, 1060] });
 
   function entrarExplorar() {
     explorando = true;
@@ -410,9 +411,23 @@
   const camDe = (v) => ({ x: v[0] + v[2] / 2, y: v[1] + v[3] / 2, s: Math.max(Wp() / v[2], Hp() / v[3]) });
   const vistaDe = (c) => [c.x - Wp() / (2 * c.s), c.y - Hp() / (2 * c.s), Wp() / c.s, Hp() / c.s];
   const entre = (v, a, b) => Math.min(b, Math.max(a, v));
-  const sMin = () => Math.min(Wp() / (ANCHO + 300), Hp() / (ALTO + 100));
+  const sMin = () => (esMovil() ? Wp() / 1300 : Math.min(Wp() / (ANCHO + 300), Hp() / (ALTO + 100)));
   const sMax = () => (esMovil() ? 2.6 : 3.4);
-  const limitar = (c) => ({ s: entre(c.s, sMin(), sMax()), x: entre(c.x, 0, ANCHO), y: entre(c.y, 140, ALTO - 40) });
+  // el centro de la cámara no sale del terreno: el paralelogramo que va de los reactores a la mina y del cerro al mar
+  const TERRENO = (() => { const wx = 60 + K.getEX() * 1.6; return [[0.5, 0.5], [wx, 0.5], [wx, 19.5], [0.5, 19.5]].map(([x, y]) => K.P(x, y, 0)); })();
+  function dentro([x, y]) {
+    let fuera = false;
+    for (let i = 0; i < 4; i++) { const [ax, ay] = TERRENO[i], [bx, by] = TERRENO[(i + 1) % 4]; if ((bx - ax) * (y - ay) - (by - ay) * (x - ax) < 0) fuera = true; }
+    if (!fuera) return [x, y];
+    let mejor = null, d = Infinity;
+    for (let i = 0; i < 4; i++) {
+      const [ax, ay] = TERRENO[i], [bx, by] = TERRENO[(i + 1) % 4], L = (bx - ax) ** 2 + (by - ay) ** 2;
+      const t = entre(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / L, 0, 1), q = [ax + (bx - ax) * t, ay + (by - ay) * t], dq = Math.hypot(q[0] - x, q[1] - y);
+      if (dq < d) { d = dq; mejor = q; }
+    }
+    return mejor;
+  }
+  const limitar = (c) => { const [x, y] = dentro([c.x, c.y]); return { s: entre(c.s, sMin(), sMax()), x, y }; };
 
   function verCam(c) {
     vista = destino = vistaDe(c);
