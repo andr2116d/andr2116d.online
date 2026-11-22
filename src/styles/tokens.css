@@ -1,67 +1,78 @@
 /*
  * Design tokens. Colors use light-dark(): the active scheme comes from
  * <html data-theme> (set before paint) or, without JS, from the OS preference.
- * Text pairs meet WCAG AA (≥ 4.5:1) on --bg and --surface in both schemes.
+ * Day is an afternoon on the Trujillo coast (adobe, sand, sea); night is the same
+ * coast under lamp light. Text pairs meet WCAG AA (≥ 4.5:1) on --bg, --surface
+ * and --surface-2 in both schemes (`pnpm contrast`).
  */
 :root {
   color-scheme: light dark;
 
   /* Surfaces */
-  --bg: light-dark(#f6f5f9, #0d0d11);
-  --surface: light-dark(#ffffff, #15151b);
-  --surface-2: light-dark(#eeecf3, #1c1c24);
-  --line: light-dark(#d6d1df, #2f2e3b);
-  --line-strong: light-dark(#aea8bd, #4a4960);
-  --header-bg: light-dark(rgb(246 245 249 / 0.86), rgb(13 13 17 / 0.82));
+  --bg: light-dark(#f5ede0, #10131b);
+  --surface: light-dark(#fffaf2, #171b26);
+  --surface-2: light-dark(#efe3cf, #20263a);
+  --line: light-dark(#dccab0, #343b51);
+  --line-strong: light-dark(#b59c7c, #4f5873);
+  --header-bg: light-dark(rgb(255 250 242 / 0.9), rgb(23 27 38 / 0.9));
+  /* Sky behind the map while it loads, matched to the top of the drawing */
+  --sky: light-dark(#bfd3d8, #0c1120);
 
   /* Text */
-  --text: light-dark(#1c1a23, #f3f1f8);
-  --text-muted: light-dark(#4b4558, #c9c4d6);
-  --text-subtle: light-dark(#5a5367, #a9a4b8);
+  --text: light-dark(#24190f, #f2e9da);
+  --text-muted: light-dark(#574535, #c9bda9);
+  --text-subtle: light-dark(#6a5644, #aea28f);
 
-  /* Brand: lilac for systems & AI, mint for chemistry */
-  --accent: light-dark(#5a3990, #c6b6f7);
-  --on-accent: light-dark(#ffffff, #1a1330);
-  --accent-soft: light-dark(#ebe5f6, #241f36);
-  --chem: light-dark(#17694f, #8edcc3);
-  --chem-soft: light-dark(#e1f1eb, #15292a);
-  --focus: light-dark(#5a3990, #e0d4ff);
+  /* Brand: adobe terracotta, the sea for chemistry and the gold of the ore */
+  --accent: light-dark(#9e3d27, #f0957a);
+  --on-accent: light-dark(#fffaf2, #2a150d);
+  --accent-soft: light-dark(#f3dccf, #3a2520);
+  --chem: light-dark(#1d6b5f, #7ed4c3);
+  --chem-soft: light-dark(#dcece6, #15302d);
+  --gold: light-dark(#7f5c12, #e5b85a);
+  --focus: light-dark(#9e3d27, #f6c39f);
 
-  /* Technology groups (always paired with a text label) */
-  --group-backend: light-dark(#5a3990, #c6b6f7);
-  --group-frontend: light-dark(#963f55, #f0b9c0);
-  --group-data: light-dark(#7c5812, #e8c98c);
-  --group-cloud: light-dark(#2c6a49, #9fd4b6);
+  /* Stack families (always paired with a text label) */
+  --group-backend: light-dark(#a3402a, #f0957a);
+  --group-frontend: light-dark(#1f6f6b, #74cfc6);
+  --group-data: light-dark(#7f5c12, #e6bd5f);
+  --group-bases: light-dark(#3c5f8c, #9cbbe6);
+  --group-cloud: light-dark(#6a5294, #c3b2ea);
+  --group-tools: light-dark(#6e5135, #d2ae86);
 
   /* Decorative */
-  --grid-line: light-dark(rgb(28 26 35 / 0.055), rgb(255 255 255 / 0.04));
-  --glow: light-dark(rgb(90 57 144 / 0.1), rgb(198 182 247 / 0.11));
+  --grid-line: light-dark(rgb(36 25 15 / 0.05), rgb(255 255 255 / 0.04));
+  --glow: light-dark(rgb(158 61 39 / 0.08), rgb(240 149 122 / 0.08));
   --plate: #ffffff;
-  --plate-line: light-dark(#dcd8e4, transparent);
+  --plate-line: light-dark(#e2d6c2, transparent);
+  --shadow:
+    0 24px 60px -28px light-dark(rgb(60 35 10 / 0.55), rgb(0 0 0 / 0.8)),
+    0 2px 0 light-dark(rgb(60 35 10 / 0.06), rgb(0 0 0 / 0.2));
 
   /* Typography */
-  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-serif: var(--font-dm-serif), Georgia, serif;
   --font-mono:
     ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
   --step--1: clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
-  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
-  --step-1: clamp(1.18rem, 1.08rem + 0.45vw, 1.4rem);
-  --step-2: clamp(1.45rem, 1.25rem + 0.95vw, 2rem);
-  --step-3: clamp(1.9rem, 1.45rem + 2.1vw, 3.1rem);
-  --step-4: clamp(2.3rem, 1.4rem + 4.6vw, 5.6rem);
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --step-1: clamp(1.15rem, 1.08rem + 0.35vw, 1.35rem);
+  --step-2: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+  --step-3: clamp(1.9rem, 1.5rem + 1.8vw, 2.7rem);
+  --step-4: clamp(2.6rem, 1.8rem + 3.6vw, 4.4rem);
 
   /* Layout */
   --max: 76rem;
-  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --gutter: clamp(1rem, 3vw, 2.5rem);
   --section-space: clamp(4.5rem, 3rem + 7vw, 9rem);
   --radius-s: 0.5rem;
   --radius-m: 0.875rem;
   --radius-l: 1.375rem;
-  --header-h: 4.25rem;
+  --header-h: 4rem;
 
   /* Motion */
-  --ease-out: cubic-bezier(0.2, 0.65, 0.3, 1);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --dur-fast: 160ms;
   --dur: 280ms;
 }
@@ -74,30 +85,35 @@
   color-scheme: dark;
 }
 
-/* Browsers without light-dark() (pre-2024) get the light palette. */
+/* Browsers without light-dark() (pre-2024) get the day palette. */
 @supports not (color: light-dark(#000, #fff)) {
   :root {
-    --bg: #f6f5f9;
-    --surface: #ffffff;
-    --surface-2: #eeecf3;
-    --line: #d6d1df;
-    --line-strong: #aea8bd;
-    --header-bg: rgb(246 245 249 / 0.94);
-    --text: #1c1a23;
-    --text-muted: #4b4558;
-    --text-subtle: #5a5367;
-    --accent: #5a3990;
-    --on-accent: #ffffff;
-    --accent-soft: #ebe5f6;
-    --chem: #17694f;
-    --chem-soft: #e1f1eb;
-    --focus: #5a3990;
-    --group-backend: #5a3990;
-    --group-frontend: #963f55;
-    --group-data: #7c5812;
-    --group-cloud: #2c6a49;
-    --grid-line: rgb(28 26 35 / 0.055);
-    --glow: rgb(90 57 144 / 0.1);
-    --plate-line: #dcd8e4;
+    --bg: #f5ede0;
+    --surface: #fffaf2;
+    --surface-2: #efe3cf;
+    --line: #dccab0;
+    --line-strong: #b59c7c;
+    --header-bg: rgb(255 250 242 / 0.94);
+    --sky: #bfd3d8;
+    --text: #24190f;
+    --text-muted: #574535;
+    --text-subtle: #6a5644;
+    --accent: #9e3d27;
+    --on-accent: #fffaf2;
+    --accent-soft: #f3dccf;
+    --chem: #1d6b5f;
+    --chem-soft: #dcece6;
+    --gold: #7f5c12;
+    --focus: #9e3d27;
+    --group-backend: #a3402a;
+    --group-frontend: #1f6f6b;
+    --group-data: #7f5c12;
+    --group-bases: #3c5f8c;
+    --group-cloud: #6a5294;
+    --group-tools: #6e5135;
+    --grid-line: rgb(36 25 15 / 0.05);
+    --glow: rgb(158 61 39 / 0.08);
+    --plate-line: #e2d6c2;
+    --shadow: 0 24px 60px -28px rgb(60 35 10 / 0.55);
   }
 }
