@@ -26,11 +26,15 @@
   const sombra = host.attachShadow({ mode: "open" });
   const ESTILO = `
     :host { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; }
-    svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    svg { position: absolute; display: block; }
+    svg.mapa { inset: 0; width: 100%; height: 100%; }
     canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; visibility: hidden; pointer-events: none; }
     :host(.moviendo) canvas { visibility: visible; }
-    :host(.moviendo) svg { visibility: hidden; }
+    :host(.moviendo) svg.mapa { visibility: hidden; }
+    svg.vida { inset: auto; left: 0; top: 0; transform-origin: 0 0; overflow: visible; pointer-events: none; }
   `;
+  /* Lo que se mueve solo vive en una capa aparte y pequeña: así el mapa grande no se repinta */
+  const VIVOS = ".vivo, .wave, .steam, .flame, .led, .ripple, .hoist, .cable, .boatg, .bub, .bulb, .pkt, .mist, .gull, .vform, .flow, .cursor, .beacon, .carN, .carS";
   const ESTILO_MAPA = `
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .zone, .zona-extra { cursor: pointer; }
@@ -39,18 +43,36 @@
     .zona-extra.activa { filter: drop-shadow(0 0 2px #F2B54C) drop-shadow(0 0 6px rgba(242,181,76,.65)); }
     .lab, .lead, .leaddot, .step, .tick, .tickon { display: none; }
     .luz, .sombras { pointer-events: none; }
+    ${VIVOS} { visibility: hidden; }
   `;
   // zona del mundo que se pinta en el mapa de bits, con margen alrededor del lienzo
   const RB = [-700, -450, ANCHO + 1400, ALTO + 900];
-  let bits = null, bitsListo = false, version = 0;
+  let bits = null, vida = null, bitsListo = false, version = 0;
 
   function dibujar() {
     const tema = raiz.dataset.tema === "noche" ? "dark" : "light";
     let svg = C.build("es", tema, { mundo: true, realista: true, ancho: ANCHO, alto: ALTO, wx: 64, extra: (k) => Distritos.dibujar(k, tema) });
-    svg = svg.replace("</style>", Distritos.css(tema) + ESTILO_MAPA + "</style>");
-    sombra.innerHTML = `<style>${ESTILO}</style><canvas></canvas>` + svg.replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ');
-    lienzo = sombra.querySelector("svg");
+    svg = svg.replace("</style>", Distritos.css(tema) + "</style>");
+    const estilos = [...svg.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("");
+    svg = svg.replace("</style>", ESTILO_MAPA + "</style>");
+    sombra.innerHTML = `<style>${ESTILO}</style><canvas></canvas>` + svg.replace("<svg ", '<svg class="mapa" preserveAspectRatio="xMidYMid slice" ') +
+      `<svg class="vida" xmlns="http://www.w3.org/2000/svg" viewBox="${RB.join(" ")}" width="${RB[2]}" height="${RB[3]}" aria-hidden="true"><style>${estilos}${quieto ? "*{animation:none!important}" : ""}</style></svg>`;
+    lienzo = sombra.querySelector("svg.mapa");
+    vida = sombra.querySelector("svg.vida");
     bits = sombra.querySelector("canvas");
+    // copia lo que se mueve a la capa de vida, con la transformación de su grupo
+    const raizCTM = lienzo.getScreenCTM();
+    if (raizCTM) {
+      const inv = raizCTM.inverse();
+      [...lienzo.querySelectorAll(VIVOS)].filter((n) => !n.parentElement.closest(VIVOS)).forEach((n) => {
+        const m = inv.multiply(n.parentElement.getScreenCTM());
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("transform", `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
+        g.appendChild(n.cloneNode(true));
+        vida.appendChild(g);
+      });
+    }
+    if (quieto) vida.pauseAnimations();
     bitsListo = false;
     asentar();
     marcar();
@@ -148,10 +170,11 @@
   function aplicarVista(v) {
     if (!lienzo) return;
     const W = host.clientWidth, H = host.clientHeight;
-    if (moviendo) {
-      const k = Math.max(W / v[2], H / v[3]);
-      bits.style.transform = `translate3d(${((W - v[2] * k) / 2 + (RB[0] - v[0]) * k).toFixed(2)}px, ${((H - v[3] * k) / 2 + (RB[1] - v[1]) * k).toFixed(2)}px, 0) scale(${k.toFixed(5)})`;
-    } else lienzo.setAttribute("viewBox", v.map((n) => n.toFixed(1)).join(" "));
+    const k = Math.max(W / v[2], H / v[3]);
+    const mover = `translate(${((W - v[2] * k) / 2 + (RB[0] - v[0]) * k).toFixed(2)}px, ${((H - v[3] * k) / 2 + (RB[1] - v[1]) * k).toFixed(2)}px) scale(${k.toFixed(5)})`;
+    vida.style.transform = mover;
+    if (moviendo) bits.style.transform = mover;
+    else lienzo.setAttribute("viewBox", v.map((n) => n.toFixed(1)).join(" "));
     // lo que queda detrás de la tarjeta tampoco se marca
     const t = !explorando && secciones[actual.c].querySelector(".tarjeta"), r = t && t.getBoundingClientRect();
     marcas.forEach((m) => {
