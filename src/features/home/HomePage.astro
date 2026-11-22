@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Stage from "@/features/world/Stage.astro";
+import LogoSprite from "@/features/stack/LogoSprite.astro";
 import IntroChapter from "@/features/world/chapters/IntroChapter.astro";
 import ProjectsChapter from "@/features/world/chapters/ProjectsChapter.astro";
 import StackChapter from "@/features/world/chapters/StackChapter.astro";
@@ -68,6 +69,7 @@ const jsonLd = graph([
   jsonLd={jsonLd}
   home
 >
+  <LogoSprite />
   <Stage lang={lang} projects={projects} />
   <div class="relato">
     <IntroChapter lang={lang} firstProject={projects[0]?.id ?? ""} />

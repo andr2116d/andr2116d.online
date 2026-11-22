@@ -1,0 +1,89 @@
+---
+/**
+ * Every technology logo, defined once. Each <Logo> on the page points to its symbol
+ * with <use>, so a logo repeated in the table, its detail and the projects costs a
+ * few bytes instead of its whole path. Very dark marks take the text color.
+ */
+import { ICONS } from "./icons";
+
+const dark = (hex: string) => {
+  const n = parseInt(hex, 16);
+  return (
+    0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) < 60
+  );
+};
+/**
+ * One decimal is plenty for marks drawn at 14–30 px. The path is read command by
+ * command so the packed flags of arcs ("a.3.3 0 011.3") are kept as they are.
+ */
+const NUMBER = /^[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/;
+function roundPath(d: string): string {
+  let out = "",
+    i = 0,
+    command = "",
+    param = 0;
+  const skip = () => {
+    while (i < d.length && /[\s,]/.test(d[i] ?? "")) i++;
+  };
+  const push = (token: string) => {
+    const glue = /[\d.]/.test(out.at(-1) ?? "") && !token.startsWith("-");
+    out += glue ? ` ${token}` : token;
+  };
+  while (i < d.length) {
+    skip();
+    const c = d[i] ?? "";
+    if (/[a-zA-Z]/.test(c)) {
+      command = c;
+      param = 0;
+      out += c;
+      i++;
+      continue;
+    }
+    if (/[aA]/.test(command) && (param % 7 === 3 || param % 7 === 4)) {
+      push(c);
+      i++;
+      param++;
+      continue;
+    }
+    const m = NUMBER.exec(d.slice(i));
+    if (!m) {
+      i++;
+      continue;
+    }
+    i += m[0].length;
+    param++;
+    const n = Math.round(Number(m[0]) * 10) / 10;
+    push(String(Object.is(n, -0) ? 0 : n).replace(/^(-?)0\./, "$1."));
+  }
+  return out;
+}
+const lighter = (markup: string) =>
+  markup.replace(/ d="([^"]+)"/g, (_, d: string) => ` d="${roundPath(d)}"`);
+const symbols = Object.entries(ICONS).map(([key, logo]) => ({
+  id: `logo-${key}`,
+  viewBox: logo.viewBox ?? "0 0 24 24",
+  inner: lighter(
+    logo.path
+      ? `<path fill="${logo.hex && !dark(logo.hex) ? `#${logo.hex}` : "currentColor"}" d="${logo.path}"/>`
+      : String(logo.svg).replace(
+          /(fill|stroke)="#([0-9a-fA-F]{6})"/g,
+          (m, attr, hex) => (dark(hex) ? `${attr}="currentColor"` : m),
+        ),
+  ),
+}));
+---
+
+<svg class="logo-sprite" aria-hidden="true" focusable="false">
+  {symbols.map((s) => (
+    <symbol id={s.id} viewBox={s.viewBox} set:html={s.inner} />
+  ))}
+</svg>
+
+<style>
+  .logo-sprite {
+    position: absolute;
+    inline-size: 0;
+    block-size: 0;
+    overflow: hidden;
+  }
+</style>
