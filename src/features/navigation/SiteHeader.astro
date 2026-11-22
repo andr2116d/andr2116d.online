@@ -72,13 +72,9 @@ const links = [
         </button>
       )}
       <ThemeToggle lang={lang} />
-      <a
-        class="cv-link"
-        href={cvPdf[lang]}
-        download
-        aria-label={t("nav.cvDownload")}
-      >
+      <a class="cv-link" href={cvPdf[lang]} download>
         {t("nav.cv")}
+        <span class="visually-hidden">{t("nav.cvHidden")}</span>
         <Icon name="arrow-down" />
       </a>
       <button
@@ -378,7 +374,8 @@ const links = [
 
   .site-header--flotante .brand,
   .site-header--flotante .nav-desktop ul,
-  .site-header--flotante .site-header__actions > * {
+  .site-header--flotante .site-header__actions > :global(*),
+  .site-header--flotante .menu-panel {
     pointer-events: auto;
   }
 
