@@ -1,7 +1,10 @@
 ---
 import { Image } from "astro:assets";
 import Chapter from "../Chapter.astro";
-import { educationCopy, institutions } from "@/features/education/education.content";
+import {
+  educationCopy,
+  institutions,
+} from "@/features/education/education.content";
 import { cvExtras, cvPdf } from "@/features/cv/cv.content";
 import { SECTION_IDS, type Lang } from "@/shared/i18n/config";
 import { useTranslations } from "@/shared/i18n/ui";
@@ -16,7 +19,6 @@ const copy = worldCopy[lang].about;
 const edu = educationCopy[lang];
 const t = useTranslations(lang);
 const id = SECTION_IDS.education[lang];
-const [unt, upao] = institutions;
 const bodies = { chem: copy.chemBody, ai: copy.systemsBody };
 const kickers = { chem: copy.chem.kicker, ai: copy.systems.kicker };
 ---
@@ -28,22 +30,54 @@ const kickers = { chem: copy.chem.kicker, ai: copy.systems.kicker };
   markers="quien"
   tabsLabel={copy.title}
   steps={[
-    { id: "sobre-mi", camera: "sobre-mi", air: 1.7, zone: "nikan", marker: "d-nikan", zones: ["nikan"], tab: copy.me.tab },
-    { id: "quimica", camera: "quimica", air: 1.6, zone: "reactores", marker: "d-quimica", zones: ["reactores"], tab: copy.chem.tab },
-    { id: "sistemas", camera: "sistemas", air: 1.6, zone: "servidores", marker: "d-sistemas", zones: ["servidores"], tab: copy.systems.tab },
+    {
+      id: "sobre-mi",
+      camera: "sobre-mi",
+      air: 1.7,
+      zone: "nikan",
+      marker: "d-nikan",
+      zones: ["nikan"],
+      tab: copy.me.tab,
+    },
+    {
+      id: "quimica",
+      camera: "quimica",
+      air: 1.6,
+      zone: "reactores",
+      marker: "d-quimica",
+      zones: ["reactores"],
+      tab: copy.chem.tab,
+    },
+    {
+      id: "sistemas",
+      camera: "sistemas",
+      air: 1.6,
+      zone: "servidores",
+      marker: "d-sistemas",
+      zones: ["servidores"],
+      tab: copy.systems.tab,
+    },
   ]}
 >
-  <h2 slot="cabeza" id="quien-titulo">{copy.title}</h2>
+  <h2 slot="cabeza" id="quien-titulo">
+    {copy.title}
+  </h2>
   <div class="vistas">
     <div class="vista vista--activa" data-vista="sobre-mi">
       <p class="cap">{copy.me.kicker}</p>
       <h3>{edu.title}</h3>
-      {edu.intro.map((p) => <p>{p}</p>)}
+      {edu.intro.map((p) => (
+        <p>{p}</p>
+      ))}
       <blockquote>{copy.me.quote}</blockquote>
       <dl class="datos">
         <div>
           <dt>{copy.languages}</dt>
-          <dd>{cvExtras.languages.map((l) => `${l.name[lang]} (${l.level[lang]})`).join(", ")}</dd>
+          <dd>
+            {cvExtras.languages
+              .map((l) => `${l.name[lang]} (${l.level[lang]})`)
+              .join(", ")}
+          </dd>
         </div>
         <div>
           <dt>{edu.looking.title}</dt>
@@ -52,44 +86,47 @@ const kickers = { chem: copy.chem.kicker, ai: copy.systems.kicker };
       </dl>
       <p class="rol">{edu.offscreen}</p>
       <div class="acciones">
-        <a class="boton" href={cvPdf[lang]} download>{copy.cv}</a>
+        <a class="boton" href={cvPdf[lang]} download>
+          {copy.cv}
+        </a>
       </div>
     </div>
-    {
-      [unt, upao].map((inst) => (
-        <div class="vista" data-vista={inst.id === "unt" ? "quimica" : "sistemas"}>
-          <p class="cap">{kickers[inst.discipline]}</p>
-          <div class="institucion">
-            <Image
-              src={inst.logo}
-              alt={inst.logoAlt[lang]}
-              height={inst.logoHeight}
-              loading="lazy"
-              decoding="async"
-              class="institucion__logo"
-            />
-            <div>
-              <h3>{inst.degree[lang]}</h3>
-              <p class="sub">{inst.university}</p>
-            </div>
+    {institutions.map((inst) => (
+      <div
+        class="vista"
+        data-vista={inst.id === "unt" ? "quimica" : "sistemas"}
+      >
+        <p class="cap">{kickers[inst.discipline]}</p>
+        <div class="institucion">
+          <Image
+            src={inst.logo}
+            alt={inst.logoAlt[lang]}
+            height={inst.logoHeight}
+            loading="lazy"
+            decoding="async"
+            class="institucion__logo"
+          />
+          <div>
+            <h3>{inst.degree[lang]}</h3>
+            <p class="sub">{inst.university}</p>
           </div>
-          <ul class="hitos" role="list">
-            <li>
-              <b>{edu.status}</b>, {edu.cycle(inst.cycle, inst.cycles)}
-            </li>
-            <li>
-              {edu.since} {inst.since}, {edu.expected} {inst.expected}
-            </li>
-          </ul>
-          <p>{bodies[inst.discipline]}</p>
-          <p>
-            <a class="enlace" href={inst.url} target="_blank" rel="noopener">
-              {edu.website}
-              <span class="visually-hidden"> {t("external.newTab")}</span>
-            </a>
-          </p>
         </div>
-      ))
-    }
+        <ul class="hitos" role="list">
+          <li>
+            <b>{edu.status}</b>, {edu.cycle(inst.cycle, inst.cycles)}
+          </li>
+          <li>
+            {edu.since} {inst.since}, {edu.expected} {inst.expected}
+          </li>
+        </ul>
+        <p>{bodies[inst.discipline]}</p>
+        <p>
+          <a class="enlace" href={inst.url} target="_blank" rel="noopener">
+            {edu.website}
+            <span class="visually-hidden"> {t("external.newTab")}</span>
+          </a>
+        </p>
+      </div>
+    ))}
   </div>
 </Chapter>

@@ -194,7 +194,7 @@ export const worldCopy = {
 };
 
 /** Markers on the map: caption and name, by place id (project slugs are added from content). */
-export const placeCopy: Record<string, Localized<{ cap: string; name: string }>> = {
+export const placeCopy = {
   obra: {
     es: { cap: "En obra", name: "doggie-assistant" },
     en: { cap: "Underway", name: "doggie-assistant" },
@@ -227,7 +227,7 @@ export const placeCopy: Record<string, Localized<{ cap: string; name: string }>>
     es: { cap: "La mina", name: "De dónde sale todo" },
     en: { cap: "The mine", name: "Where it all starts" },
   },
-};
+} satisfies Record<string, Localized<{ cap: string; name: string }>>;
 
 /** The underway project, shown beside the six citadels. */
 export const underway = {

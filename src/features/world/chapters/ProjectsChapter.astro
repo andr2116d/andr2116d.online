@@ -20,11 +20,16 @@ const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 /** Logo for a stack entry, matching names like "Vue 3" or "PyTorch Geometric". */
 const iconFor = (name: string) => {
   const n = name.toLowerCase();
-  return elements.find((e) => n === e.name.toLowerCase() || n.startsWith(`${e.name.toLowerCase()} `) || n === e.tileName?.toLowerCase())?.icon;
+  return elements.find(
+    (e) =>
+      n === e.name.toLowerCase() ||
+      n.startsWith(`${e.name.toLowerCase()} `) ||
+      n === e.tileName?.toLowerCase(),
+  )?.icon;
 };
 /** "Producto · Proyecto en equipo" reads as "producto"; the team label is added separately. */
 const kindOf = (kind: string) => {
-  const [a, b] = kind.split("·").map((x) => x.trim().toLowerCase());
+  const [a = "", b] = kind.split("·").map((x) => x.trim().toLowerCase());
   return b && !/equipo|team/.test(b) ? b : a;
 };
 
@@ -36,78 +41,111 @@ const steps: StepDef[] = [
     zone: p.id,
     marker: p.id,
     zones: [p.id],
-    tab: ROMAN[k],
+    tab: ROMAN[k] ?? String(k + 1),
     sub: p.data.world.short ?? p.data.name,
   })),
-  { id: "obra", camera: "obra", air: 2.4, zone: "obra", marker: "obra", zones: ["obra"], tab: copy.underway.tab, sub: underway.name },
+  {
+    id: "obra",
+    camera: "obra",
+    air: 2.4,
+    zone: "obra",
+    marker: "obra",
+    zones: ["obra"],
+    tab: copy.underway.tab,
+    sub: underway.name,
+  },
 ];
 ---
 
-<Chapter id={id} lang={lang} labelledby="proyectos-titulo" markers="proyecto" wide steps={steps} tabsLabel={copy.title}>
+<Chapter
+  id={id}
+  lang={lang}
+  labelledby="proyectos-titulo"
+  markers="proyecto"
+  wide
+  steps={steps}
+  tabsLabel={copy.title}
+>
   <Fragment slot="cabeza">
     <h2 id="proyectos-titulo">{copy.title}</h2>
     <p class="intro">{copy.intro}</p>
   </Fragment>
   <div class="vistas">
-    {
-      projects.map((p, k) => {
-        const t = p.data[lang];
-        return (
-          <div class:list={["vista", { "vista--activa": k === 0 }]} data-vista={p.id}>
-            <p class="cap">
-              {copy.citadel} {ROMAN[k]}, {kindOf(t.kind)}
-              {p.data.team && `, ${copy.team}`}
-            </p>
-            <h3>{p.data.name}</h3>
-            <p class="sub">{t.tagline}</p>
-            {p.data.image && (
-              <a class="captura" href={p.data.demo ?? p.data.repository} target="_blank" rel="noopener">
-                <Picture
-                  src={p.data.image}
-                  alt={t.imageAlt ?? copy.screenshot(p.data.name)}
-                  widths={[480, 960]}
-                  sizes="(max-width: 820px) 92vw, 430px"
-                  formats={["avif", "webp"]}
-                  loading="lazy"
-                  decoding="async"
-                />
+    {projects.map((p, k) => {
+      const t = p.data[lang];
+      return (
+        <div
+          class:list={["vista", { "vista--activa": k === 0 }]}
+          data-vista={p.id}
+        >
+          <p class="cap">
+            {copy.citadel} {ROMAN[k]}, {kindOf(t.kind)}
+            {p.data.team && `, ${copy.team}`}
+          </p>
+          <h3>{p.data.name}</h3>
+          <p class="sub">{t.tagline}</p>
+          {p.data.image && (
+            <a
+              class="captura"
+              href={p.data.demo ?? p.data.repository}
+              target="_blank"
+              rel="noopener"
+            >
+              <Picture
+                src={p.data.image}
+                alt={t.imageAlt ?? copy.screenshot(p.data.name)}
+                widths={[480, 960]}
+                sizes="(max-width: 820px) 92vw, 430px"
+                formats={["avif", "webp"]}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+          )}
+          <div class="acciones">
+            {p.data.demo && (
+              <a
+                class="boton"
+                href={p.data.demo}
+                target="_blank"
+                rel="noopener"
+              >
+                {copy.demo}
               </a>
             )}
-            <div class="acciones">
-              {p.data.demo && (
-                <a class="boton" href={p.data.demo} target="_blank" rel="noopener">
-                  {copy.demo}
-                </a>
-              )}
-              <a class="boton boton--claro" href={p.data.repository} target="_blank" rel="noopener">
-                {copy.code}
-              </a>
-              <a class="enlace" href={paths.project(lang, p.id)}>
-                {copy.caseStudy}
-              </a>
-            </div>
-            <p class="problema">{t.problem}</p>
-            <ul class="como" role="list">
-              {t.approach.slice(0, 3).map((a) => (
-                <li>{a}</li>
-              ))}
-            </ul>
-            {t.role && <p class="rol">{t.role}</p>}
-            <ul class="fichas" role="list">
-              {p.data.stack.map((name) => {
-                const icon = iconFor(name);
-                return (
-                  <li>
-                    {icon && <Logo icon={icon} />}
-                    {name}
-                  </li>
-                );
-              })}
-            </ul>
+            <a
+              class="boton boton--claro"
+              href={p.data.repository}
+              target="_blank"
+              rel="noopener"
+            >
+              {copy.code}
+            </a>
+            <a class="enlace" href={paths.project(lang, p.id)}>
+              {copy.caseStudy}
+            </a>
           </div>
-        );
-      })
-    }
+          <p class="problema">{t.problem}</p>
+          <ul class="como" role="list">
+            {t.approach.slice(0, 3).map((a) => (
+              <li>{a}</li>
+            ))}
+          </ul>
+          {t.role && <p class="rol">{t.role}</p>}
+          <ul class="fichas" role="list">
+            {p.data.stack.map((name) => {
+              const icon = iconFor(name);
+              return (
+                <li>
+                  {icon && <Logo icon={icon} />}
+                  {name}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      );
+    })}
     <div class="vista" data-vista="obra">
       <p class="cap">{copy.underway.kicker}</p>
       <h3>{underway.name}</h3>
@@ -115,20 +153,25 @@ const steps: StepDef[] = [
       <p>{copy.underway.body}</p>
       <p>{copy.underway.note}</p>
       <ul class="fichas" role="list">
-        {
-          underway.stack.map((name) => {
-            const icon = iconFor(name);
-            return (
-              <li>
-                {icon && <Logo icon={icon} />}
-                {name}
-              </li>
-            );
-          })
-        }
+        {underway.stack.map((name) => {
+          const icon = iconFor(name);
+          return (
+            <li>
+              {icon && <Logo icon={icon} />}
+              {name}
+            </li>
+          );
+        })}
       </ul>
       <div class="acciones">
-        <a class="boton boton--claro" href={underway.repository} target="_blank" rel="noopener">{copy.code}</a>
+        <a
+          class="boton boton--claro"
+          href={underway.repository}
+          target="_blank"
+          rel="noopener"
+        >
+          {copy.code}
+        </a>
       </div>
     </div>
   </div>

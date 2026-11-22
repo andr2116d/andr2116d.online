@@ -16,8 +16,21 @@ const { lang, firstProject } = Astro.props;
 const copy = worldCopy[lang].intro;
 const id = SECTION_IDS.home[lang];
 const projectsId = SECTION_IDS.projects[lang];
-const MAIN = ["go", "python", "typescript", "react", "nextjs", "fastapi", "postgresql", "docker", "aws", "pytorch"];
-const main = MAIN.map((key) => elements.find((e) => e.id === key)).filter((e) => e !== undefined);
+const MAIN = [
+  "go",
+  "python",
+  "typescript",
+  "react",
+  "nextjs",
+  "fastapi",
+  "postgresql",
+  "docker",
+  "aws",
+  "pytorch",
+];
+const main = MAIN.map((key) => elements.find((e) => e.id === key)).filter(
+  (e) => e !== undefined,
+);
 ---
 
 <Chapter
@@ -29,28 +42,47 @@ const main = MAIN.map((key) => elements.find((e) => e.id === key)).filter((e) =>
   steps={[{ id: "inicio", camera: "inicio", air: 0.92 }]}
 >
   <Fragment slot="cabeza">
-    <p class="estado"><span class="estado__punto" aria-hidden="true"></span>{copy.status}</p>
-    <h1 class="portada__nombre" id="inicio-titulo">{SITE.shortName}</h1>
+    <p class="estado">
+      <span class="estado__punto" aria-hidden="true"></span>
+      {copy.status}
+    </p>
+    <h1 class="portada__nombre" id="inicio-titulo">
+      {SITE.shortName}
+    </h1>
     <p class="portada__lead">{copy.lead}</p>
     <p class="portada__texto">{copy.body}</p>
     <div class="portada__stack">
       <p id="trabajo-con">{copy.worksWith}</p>
       <ul role="list" aria-labelledby="trabajo-con">
-        {
-          main.map((e) => (
-            <li>
-              <Logo icon={e.icon} />
-              <span>{e.name}</span>
-            </li>
-          ))
-        }
+        {main.map((e) => (
+          <li>
+            <Logo icon={e.icon} />
+            <span>{e.name}</span>
+          </li>
+        ))}
       </ul>
     </div>
     <div class="acciones">
-      <a class="boton" href={`#${projectsId}`} data-ir={`${projectsId}:${firstProject}`}>{copy.projects}</a>
-      <a class="boton boton--claro" href={cvPdf[lang]} download>{copy.cv}<span class="visually-hidden"> (PDF)</span></a>
+      <a
+        class="boton"
+        href={`#${projectsId}`}
+        data-ir={`${projectsId}:${firstProject}`}
+      >
+        {copy.projects}
+      </a>
+      <a class="boton boton--claro" href={cvPdf[lang]} download>
+        {copy.cv}
+        <span class="visually-hidden"> (PDF)</span>
+      </a>
     </div>
     <p class="pista">{copy.hint}</p>
   </Fragment>
-  <a slot="fuera" class="bajar" href={`#${projectsId}`} data-ir={`${projectsId}:${firstProject}`}>{copy.scroll}</a>
+  <a
+    slot="fuera"
+    class="bajar"
+    href={`#${projectsId}`}
+    data-ir={`${projectsId}:${firstProject}`}
+  >
+    {copy.scroll}
+  </a>
 </Chapter>

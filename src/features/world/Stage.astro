@@ -4,7 +4,7 @@
  * The map itself is painted by ./runtime/main.ts; without JavaScript a still image
  * of the same map is shown instead.
  */
-import manifest from "./world.manifest.json";
+import { manifest } from "./manifest";
 import { placeCopy, worldCopy } from "./world.content";
 import { SECTION_IDS, type Lang } from "@/shared/i18n/config";
 import type { Project } from "@/features/projects/lib/projects";
@@ -26,24 +26,88 @@ const ids = {
 };
 const citadel = lang === "es" ? "Ciudadela" : "Citadel";
 
-type Place = { id: string; group: string; ver: string; cap: string; name: string; ir: string; side?: string; minor?: boolean };
+type Place = {
+  id: string;
+  group: string;
+  ver: string;
+  cap: string;
+  name: string;
+  ir: string;
+  side?: string;
+  minor?: boolean;
+};
 const places: Place[] = [
   ...projects.map((p, k) => ({
     id: p.id,
     group: "proyecto",
     ver: "proyecto explora",
-    cap: `${citadel} ${ROMAN[k]}`,
+    cap: `${citadel} ${ROMAN[k] ?? k + 1}`,
     name: p.data.world.short ?? p.data.name,
     ir: `${ids.projects}:${p.id}`,
   })),
-  { id: "obra", group: "proyecto", ver: "proyecto explora", ir: `${ids.projects}:obra`, ...placeCopy.obra[lang] },
-  { id: "d-ciudad", group: "distrito", ver: "distrito", ir: `${ids.projects}:${projects[0].id}`, ...placeCopy["d-ciudad"][lang] },
-  { id: "d-planta", group: "distrito", ver: "distrito", side: "izq", ir: `${ids.stack}:stack`, ...placeCopy["d-planta"][lang] },
-  { id: "d-sala", group: "distrito", ver: "distrito sala explora", side: "der", minor: true, ir: `${ids.control}:sala`, ...placeCopy["d-sala"][lang] },
-  { id: "d-quimica", group: "distrito", ver: "distrito quien explora", side: "der", ir: `${ids.about}:quimica`, ...placeCopy["d-quimica"][lang] },
-  { id: "d-sistemas", group: "distrito", ver: "distrito quien sala explora", minor: true, ir: `${ids.about}:sistemas`, ...placeCopy["d-sistemas"][lang] },
-  { id: "d-nikan", group: "distrito", ver: "quien explora", ir: `${ids.about}:sobre-mi`, ...placeCopy["d-nikan"][lang] },
-  { id: "d-mina", group: "distrito", ver: "distrito", side: "izq", minor: true, ir: `${ids.stack}:stack`, ...placeCopy["d-mina"][lang] },
+  {
+    id: "obra",
+    group: "proyecto",
+    ver: "proyecto explora",
+    ir: `${ids.projects}:obra`,
+    ...placeCopy.obra[lang],
+  },
+  {
+    id: "d-ciudad",
+    group: "distrito",
+    ver: "distrito",
+    ir: `${ids.projects}:${projects[0]?.id ?? ""}`,
+    ...placeCopy["d-ciudad"][lang],
+  },
+  {
+    id: "d-planta",
+    group: "distrito",
+    ver: "distrito",
+    side: "izq",
+    ir: `${ids.stack}:stack`,
+    ...placeCopy["d-planta"][lang],
+  },
+  {
+    id: "d-sala",
+    group: "distrito",
+    ver: "distrito sala explora",
+    side: "der",
+    minor: true,
+    ir: `${ids.control}:sala`,
+    ...placeCopy["d-sala"][lang],
+  },
+  {
+    id: "d-quimica",
+    group: "distrito",
+    ver: "distrito quien explora",
+    side: "der",
+    ir: `${ids.about}:quimica`,
+    ...placeCopy["d-quimica"][lang],
+  },
+  {
+    id: "d-sistemas",
+    group: "distrito",
+    ver: "distrito quien sala explora",
+    minor: true,
+    ir: `${ids.about}:sistemas`,
+    ...placeCopy["d-sistemas"][lang],
+  },
+  {
+    id: "d-nikan",
+    group: "distrito",
+    ver: "quien explora",
+    ir: `${ids.about}:sobre-mi`,
+    ...placeCopy["d-nikan"][lang],
+  },
+  {
+    id: "d-mina",
+    group: "distrito",
+    ver: "distrito",
+    side: "izq",
+    minor: true,
+    ir: `${ids.stack}:stack`,
+    ...placeCopy["d-mina"][lang],
+  },
 ];
 const goTo = [
   ["d-ciudad", lang === "es" ? "Ciudadelas" : "Citadels"],
@@ -63,11 +127,11 @@ const small = String(manifest.anchos[1]);
     <picture>
       <source
         media="(prefers-color-scheme: dark)"
-        srcset={(still.dark.bits as Record<string, string>)[small]}
+        srcset={still.dark.bits[small]}
       />
       <img
         class="escenario__quieto"
-        src={(still.light.bits as Record<string, string>)[small]}
+        src={still.light.bits[small]}
         alt=""
         width={small}
         height={Math.round((Number(small) * manifest.rb[3]) / manifest.rb[2])}
@@ -78,40 +142,68 @@ const small = String(manifest.anchos[1]);
   </noscript>
 </div>
 
-<div class="marcas" id="marcas" data-ver="distrito" role="group" aria-label={copy.places}>
-  {
-    places.map((p) => (
-      <button
-        type="button"
-        class:list={["marca", `marca--${p.group}`, { "marca--menor": p.minor }]}
-        data-place={p.id}
-        data-ver={p.ver}
-        data-lado={p.side}
-        data-ir={p.ir}
-        tabindex="-1"
-      >
-        <span class="marca__caja">
-          <span class="marca__cap">{p.cap}</span>
-          <span class="marca__nom">{p.name}</span>
-        </span>
-      </button>
-    ))
-  }
+<div
+  class="marcas"
+  id="marcas"
+  data-ver="distrito"
+  role="group"
+  aria-label={copy.places}
+>
+  {places.map((p) => (
+    <button
+      type="button"
+      class:list={["marca", `marca--${p.group}`, { "marca--menor": p.minor }]}
+      data-place={p.id}
+      data-ver={p.ver}
+      data-lado={p.side}
+      data-ir={p.ir}
+      tabindex="-1"
+    >
+      <span class="marca__caja">
+        <span class="marca__cap">{p.cap}</span>
+        <span class="marca__nom">{p.name}</span>
+      </span>
+    </button>
+  ))}
 </div>
 
 <div class="progreso" id="progreso" aria-hidden="true"></div>
 
 <div class="explora" id="explora" hidden>
   <div class="explora__barra" role="toolbar" aria-label={copy.toolbar}>
-    <button type="button" class="explora__b" data-zoom="-1" aria-label={copy.zoomOut}>−</button>
-    <button type="button" class="explora__b" data-zoom="1" aria-label={copy.zoomIn}>+</button>
-    <button type="button" class="explora__b explora__b--texto" id="ver-todo">{copy.all}</button>
+    <button
+      type="button"
+      class="explora__b"
+      data-zoom="-1"
+      aria-label={copy.zoomOut}
+    >
+      −
+    </button>
+    <button
+      type="button"
+      class="explora__b"
+      data-zoom="1"
+      aria-label={copy.zoomIn}
+    >
+      +
+    </button>
+    <button type="button" class="explora__b explora__b--texto" id="ver-todo">
+      {copy.all}
+    </button>
     <div class="explora__lugares" role="group" aria-label={copy.goTo}>
-      {goTo.map((g) => <button type="button" data-lugar={g.ir}>{g.label}</button>)}
+      {goTo.map((g) => (
+        <button type="button" data-lugar={g.ir}>
+          {g.label}
+        </button>
+      ))}
     </div>
-    <button type="button" class="explora__volver" id="volver">{copy.back}</button>
+    <button type="button" class="explora__volver" id="volver">
+      {copy.back}
+    </button>
   </div>
-  <p class="explora__ayuda" id="explora-ayuda">{copy.help}</p>
+  <p class="explora__ayuda" id="explora-ayuda">
+    {copy.help}
+  </p>
   <div class="minimapa" id="minimapa" role="img" aria-label={copy.minimap}>
     <canvas></canvas>
     <span class="minimapa__vista"></span>
@@ -124,7 +216,9 @@ const small = String(manifest.anchos[1]);
     <Icon name="close" size="1.25rem" />
   </button>
   <div class="ficha__cuerpo"></div>
-  <button class="boton boton--claro" type="button" data-recorrido>{copy.inTour}</button>
+  <button class="boton boton--claro" type="button" data-recorrido>
+    {copy.inTour}
+  </button>
 </aside>
 
 <script>

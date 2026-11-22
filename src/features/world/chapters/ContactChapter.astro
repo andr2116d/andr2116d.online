@@ -15,10 +15,30 @@ const copy = worldCopy[lang].contact;
 const t = useTranslations(lang);
 const id = SECTION_IDS.contact[lang];
 const links = [
-  { href: SITE.links.linkedin, name: "LinkedIn", note: SITE.name, external: true },
-  { href: SITE.links.github, name: "GitHub", note: `@${SITE.handle}`, external: true },
-  { href: SITE.links.instagram, name: "Instagram", note: "@andvtr_2", external: true },
-  { href: cvPdf[lang], name: copy.cv.label, note: copy.cv.note, external: false },
+  {
+    href: SITE.links.linkedin,
+    name: "LinkedIn",
+    note: SITE.name,
+    external: true,
+  },
+  {
+    href: SITE.links.github,
+    name: "GitHub",
+    note: `@${SITE.handle}`,
+    external: true,
+  },
+  {
+    href: SITE.links.instagram,
+    name: "Instagram",
+    note: "@andvtr_2",
+    external: true,
+  },
+  {
+    href: cvPdf[lang],
+    name: copy.cv.label,
+    note: copy.cv.note,
+    external: false,
+  },
 ];
 ---
 
@@ -34,22 +54,22 @@ const links = [
     <h2 id="contacto-titulo">{copy.title}</h2>
     <p>{copy.body}</p>
     <ul class="salidas" role="list">
-      {
-        links.map((l) => (
-          <li>
-            <a
-              href={l.href}
-              target={l.external ? "_blank" : undefined}
-              rel={l.external ? "noopener me" : undefined}
-              download={l.external ? undefined : true}
-            >
-              <b>{l.name}</b>
-              <span>{l.note}</span>
-              {l.external && <span class="visually-hidden">{t("external.newTab")}</span>}
-            </a>
-          </li>
-        ))
-      }
+      {links.map((l) => (
+        <li>
+          <a
+            href={l.href}
+            target={l.external ? "_blank" : undefined}
+            rel={l.external ? "noopener me" : undefined}
+            download={l.external ? undefined : true}
+          >
+            <b>{l.name}</b>
+            <span>{l.note}</span>
+            {l.external && (
+              <span class="visually-hidden">{t("external.newTab")}</span>
+            )}
+          </a>
+        </li>
+      ))}
     </ul>
   </Fragment>
 </Chapter>

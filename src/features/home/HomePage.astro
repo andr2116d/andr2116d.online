@@ -70,7 +70,7 @@ const jsonLd = graph([
 >
   <Stage lang={lang} projects={projects} />
   <div class="relato">
-    <IntroChapter lang={lang} firstProject={projects[0].id} />
+    <IntroChapter lang={lang} firstProject={projects[0]?.id ?? ""} />
     <ProjectsChapter lang={lang} projects={projects} />
     <StackChapter lang={lang} />
     <ControlChapter lang={lang} />

@@ -7,7 +7,12 @@
  */
 import Chapter from "../Chapter.astro";
 import Logo from "@/features/stack/Logo.astro";
-import { alsoUsed, elements, groups, stackCopy } from "@/features/stack/stack.content";
+import {
+  alsoUsed,
+  elements,
+  groups,
+  stackCopy,
+} from "@/features/stack/stack.content";
 import { getProjects } from "@/features/projects/lib/projects";
 import { SECTION_IDS, type Lang } from "@/shared/i18n/config";
 import { worldCopy } from "../world.content";
@@ -20,10 +25,24 @@ const { lang } = Astro.props;
 const copy = stackCopy[lang];
 const id = SECTION_IDS.stack[lang];
 const projectsId = SECTION_IDS.projects[lang];
-const names = new Map((await getProjects()).map((p) => [p.id, p.data.world.short ?? p.data.name]));
+const names = new Map(
+  (await getProjects()).map((p) => [p.id, p.data.world.short ?? p.data.name]),
+);
 // atomic number: reading order of the table
-const table = [...elements].sort((a, b) => a.row - b.row || a.col - b.col).map((e, i) => ({ ...e, z: i + 1 }));
-const PLANT = ["mina", "tolva", "chancado", "planta", "cribado", "molienda", "flotacion", "espesado", "despacho"];
+const table = [...elements]
+  .sort((a, b) => a.row - b.row || a.col - b.col)
+  .map((e, i) => ({ ...e, z: i + 1 }));
+const PLANT = [
+  "mina",
+  "tolva",
+  "chancado",
+  "planta",
+  "cribado",
+  "molienda",
+  "flotacion",
+  "espesado",
+  "despacho",
+];
 ---
 
 <Chapter
@@ -32,7 +51,15 @@ const PLANT = ["mina", "tolva", "chancado", "planta", "cribado", "molienda", "fl
   labelledby="stack-titulo"
   table
   free="0,0.05,1,0.95"
-  steps={[{ id: "stack", camera: "stack", zone: "planta", extra: PLANT.slice(1), zones: PLANT }]}
+  steps={[
+    {
+      id: "stack",
+      camera: "stack",
+      zone: "planta",
+      extra: PLANT.slice(1),
+      zones: PLANT,
+    },
+  ]}
 >
   <fieldset class="tabla">
     <legend class="visually-hidden">{copy.legend}</legend>
@@ -40,69 +67,82 @@ const PLANT = ["mina", "tolva", "chancado", "planta", "cribado", "molienda", "fl
       <h2 id="stack-titulo">{copy.title}</h2>
       <p>{copy.intro}</p>
       <ul class="tabla__familias" role="list" aria-label={copy.families}>
-        {
-          Object.entries(groups).map(([key, label]) => (
-            <li data-familia={key}>{label[lang]}</li>
-          ))
-        }
+        {Object.entries(groups).map(([key, label]) => (
+          <li data-familia={key}>{label[lang]}</li>
+        ))}
       </ul>
     </div>
-    {
-      table.map((e) => (
-        <div class="el-celda" data-familia={e.group}>
-          <input
-            class="visually-hidden"
-            type="radio"
-            name="elemento"
-            id={`el-${e.id}`}
-            value={e.id}
-            checked={e.z === 1}
-            aria-describedby={`el-detalle-${e.id}`}
-          />
-          <label for={`el-${e.id}`} class:list={["el", { "el--suelto": !e.usedIn.length }]} data-col={e.col} data-row={e.row}>
-            <span class="el__z" aria-hidden="true">{e.z}</span>
+    {table.map((e) => (
+      <div class="el-celda" data-familia={e.group}>
+        <input
+          class="visually-hidden"
+          type="radio"
+          name="elemento"
+          id={`el-${e.id}`}
+          value={e.id}
+          checked={e.z === 1}
+          aria-describedby={`el-detalle-${e.id}`}
+        />
+        <label
+          for={`el-${e.id}`}
+          class:list={["el", { "el--suelto": !e.usedIn.length }]}
+          data-col={e.col}
+          data-row={e.row}
+        >
+          <span class="el__z" aria-hidden="true">
+            {e.z}
+          </span>
+          <Logo icon={e.icon} class="el__logo" />
+          <span class="el__sim" aria-hidden="true">
+            {e.symbol}
+          </span>
+          <span class="el__nom">{e.tileName ?? e.name}</span>
+          {e.tileName && <span class="visually-hidden">{e.name}</span>}
+          <span class="visually-hidden">, {groups[e.group][lang]}</span>
+        </label>
+        <div class="el-detalle" id={`el-detalle-${e.id}`}>
+          <p class="el el--grande" aria-hidden="true">
+            <span class="el__z">{e.z}</span>
             <Logo icon={e.icon} class="el__logo" />
-            <span class="el__sim" aria-hidden="true">{e.symbol}</span>
-            <span class="el__nom">{e.tileName ?? e.name}</span>
-            {e.tileName && <span class="visually-hidden">{e.name}</span>}
-            <span class="visually-hidden">, {groups[e.group][lang]}</span>
-          </label>
-          <div class="el-detalle" id={`el-detalle-${e.id}`}>
-            <p class="el el--grande" aria-hidden="true">
-              <span class="el__z">{e.z}</span>
-              <Logo icon={e.icon} class="el__logo" />
-              <span class="el__sim">{e.symbol}</span>
-              <span class="el__nom">{e.name}</span>
-            </p>
-            <p class="el-detalle__familia">{groups[e.group][lang]}</p>
-            <p>{e.description[lang]}</p>
-            <p class="el-detalle__usos">{e.usedIn.length ? copy.projects(e.usedIn.length) : copy.outside}</p>
-            {e.usedIn.length > 0 && (
-              <ul class="usos" role="list" aria-label={copy.usedIn}>
-                {e.usedIn.map((slug) => (
-                  <li>
-                    <a href={`#${projectsId}`} data-ir={`${projectsId}:${slug}`}>
-                      {names.get(slug) ?? slug}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+            <span class="el__sim">{e.symbol}</span>
+            <span class="el__nom">{e.name}</span>
+          </p>
+          <p class="el-detalle__familia">{groups[e.group][lang]}</p>
+          <p>{e.description[lang]}</p>
+          <p class="el-detalle__usos">
+            {e.usedIn.length ? copy.projects(e.usedIn.length) : copy.outside}
+          </p>
+          {e.usedIn.length > 0 && (
+            <ul class="usos" role="list" aria-label={copy.usedIn}>
+              {e.usedIn.map((slug) => (
+                <li>
+                  <a href={`#${projectsId}`} data-ir={`${projectsId}:${slug}`}>
+                    {names.get(slug) ?? slug}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-      ))
-    }
+      </div>
+    ))}
   </fieldset>
   <div class="tabla__pie">
     <p class="tabla__planta">{worldCopy[lang].stack.plantNote}</p>
-    <p class="tabla__tambien"><span>{copy.also}:</span> {alsoUsed.join(", ")}.</p>
+    <p class="tabla__tambien">
+      <span>{copy.also}:</span> {alsoUsed.join(", ")}.
+    </p>
   </div>
   <template data-ficha>
-    <p class="cap">{(lang === "es" ? "La planta concentradora" : "The concentrator plant")}</p>
+    <p class="cap">
+      {lang === "es" ? "La planta concentradora" : "The concentrator plant"}
+    </p>
     <h3>{copy.title}</h3>
     <p>{worldCopy[lang].stack.plantNote}</p>
     <p>
-      <a class="enlace" href={`#${id}`} data-ir={`${id}:stack`}>{copy.title}</a>
+      <a class="enlace" href={`#${id}`} data-ir={`${id}:stack`}>
+        {copy.title}
+      </a>
     </p>
   </template>
 </Chapter>
